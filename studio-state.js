@@ -50,7 +50,7 @@
     content: {
       heroTitle: 'Objects of',
       heroAccent: 'affection.',
-      heroIntro: 'A sculptural chair. A little sparkle.\nA piece you keep thinking about.',
+      heroIntro: 'Come for a chair. You might fall for a chandelier.',
       phone: '817-481-9754',
       email: 'info@kissitgoodbuy.net',
       address: '201 East Franklin Street',

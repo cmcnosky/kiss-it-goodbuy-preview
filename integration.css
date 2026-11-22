@@ -407,7 +407,23 @@ html{scroll-padding-top:142px}
 :root{--paper:#fff8ed;--ink:#302c28;--red:#b54333;--muted:#665e59;--line:#c6b6a0;--soft:#ece4d5;--coral:#df7d69;--celadon:#cedbb2;--ochre:#edc56b;--cream:#fff8ed;--frame:#812c23}
 body{background:var(--cream);color:var(--ink)}
 .eyebrow{font:700 11px/1.65 Grotesk,Arial,sans-serif;letter-spacing:.14em}
-.utility{font-size:12px;padding-block:5px}
+.utility {
+  min-height: calc(1.2rem + 10px);
+  padding-block: 0;
+  color: #171310;
+  font-size: clamp(1rem, 2vw, 1.1875rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: normal;
+}
+.utility > a { display: inline-flex; align-items: center; min-height: inherit; }
+.utility > a:first-child { font-size: inherit; }
+.utility > a:last-child { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.utility > a:focus-visible { outline-offset: -2px; }
+.studio-preview .utility { color: var(--ink); }
+@media (max-width: 360px) {
+  .utility { gap: 8px; }
+}
 .site-header{border-bottom:1px solid var(--line)}
 .site-header .header-inner{min-height:118px;padding-block:7px;gap:24px}
 .site-header .wordmark{width:245px}
@@ -737,10 +753,10 @@ body{background:var(--cream);color:var(--ink)}
   border-bottom: var(--border-width) solid var(--frame);
 }
 .affection-hero .gallery-print .gallery-cat-caption {
-  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center;
   width: 100%; gap: 0 10px; padding: 4px clamp(10px, 1.5vw, 24px);
 }
-.gallery-cat-caption strong { font: 400 clamp(21px, 2vw, 29px)/1.2 Georgia, serif; }
+.gallery-cat-caption strong { text-wrap: balance; font: 400 clamp(21px, 2vw, 29px)/1.2 Georgia, serif; }
 .gallery-cat-caption .text-link { display: inline-flex; align-items: center; min-height: 44px; margin: 0; }
 .light-chapter .chapter-shop > :is(.lighting-pick, .lighting-directory-link) {
   margin-top: 24px; background: var(--cream); border-top: 1px solid var(--line);

@@ -192,6 +192,28 @@ for (const [viewportName, viewport] of viewports) {
   }
 }
 
+test('the store information fits its single row at phone, tablet and desktop sizes', async ({ page }) => {
+  await page.goto('/index.html');
+  await page.evaluate(() => document.fonts.ready);
+  const strip = page.locator('.utility');
+  for (const width of [320, 801, 875, 1440]) {
+    await page.setViewportSize({ width, height: 800 });
+    const box = await strip.boundingBox();
+    expect(box.height).toBeLessThanOrEqual(30);
+    const items = strip.locator(':scope > :visible');
+    await expect(items).toHaveCount(width < 801 ? 2 : 3);
+    let right = 0;
+    for (const item of await items.all()) {
+      const bounds = await item.boundingBox();
+      expect(bounds.x).toBeGreaterThan(right);
+      right = bounds.x + bounds.width;
+      const size = await item.evaluate(el => parseFloat(getComputedStyle(el).fontSize));
+      expect(size).toBeGreaterThanOrEqual(16);
+    }
+    expect(right).toBeLessThan(width);
+  }
+});
+
 test('captures the default storefront proof when a proof directory is requested', async ({ page }) => {
   test.skip(!proofRoot, 'Proof capture is opt-in for local release review.');
   await page.unroute('https://cdn.shopify.com/**');
@@ -1546,7 +1568,7 @@ test('Owner Studio does not claim a sample photo was saved when browser persiste
   });
   await form.locator('button[type="submit"]').click();
 
-  await expect(page.locator('.studio-message.error')).toContainText('kept for this visit only');
+  await expect(page.locator('.studio-message.error')).toContainText('only until you close or reload this page');
   await expect(page.locator('.studio-message')).not.toContainText('saved');
   await expect(page.locator('.studio-custom-product')).toContainText('Unsaved photo sample');
   await page.reload({ waitUntil: 'load' });

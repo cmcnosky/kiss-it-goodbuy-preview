@@ -21,7 +21,7 @@
     }catch{sessionInMemory=true;}
   }
   function loginMarkup(message=''){
-    return `<section class="studio-login"><div class="studio-login-welcome"><p class="eyebrow">Kiss It Good Buy</p><h1>Log in.</h1><p>Enter your credentials to continue.</p></div><div class="studio-login-card"><p class="eyebrow">Workspace access</p><h2>Welcome back.</h2><form id="studio-login-form" method="dialog"><label for="studio-username">Login</label><input id="studio-username" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="100"><label for="studio-password">Password</label><input id="studio-password" name="password" type="password" autocomplete="current-password" required maxlength="100"><label class="studio-show-password"><input type="checkbox" data-show-studio-password> Show password</label><p id="studio-login-error" role="alert" ${message?'':'hidden'}>${escape(message)}</p><button type="submit" class="button red">Log in</button></form><p class="studio-login-note">This shared preview sign-in is a convenience, not a secure business account. Your saved edits stay on this browser.</p><a class="text-link" href="index.html">Back to the storefront →</a></div></section>`;
+    return `<section class="studio-login"><div class="studio-login-welcome"><p class="eyebrow">Kiss It Good Buy</p><h1>Log in.</h1><p>Enter your login and password to continue.</p></div><div class="studio-login-card"><p class="eyebrow">Account access</p><h2>Welcome back.</h2><form id="studio-login-form" method="dialog"><label for="studio-username">Login</label><input id="studio-username" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="100"><label for="studio-password">Password</label><input id="studio-password" name="password" type="password" autocomplete="current-password" required maxlength="100"><label class="studio-show-password"><input type="checkbox" data-show-studio-password> Show password</label><p id="studio-login-error" role="alert" ${message?'':'hidden'}>${escape(message)}</p><button type="submit" class="button red">Log in</button></form><p class="studio-login-note">This preview uses a shared login. It is not a secure business account, and any edits you save stay in this browser.</p><a class="text-link" href="index.html">Back to the storefront →</a></div></section>`;
   }
 
   const TABS=['design','content','inventory','versions','orders','activity'];
@@ -45,7 +45,7 @@
   const current=()=>stateApi()?.read();
 
   function render(){
-    return '<main id="main" class="owner-studio"><div id="studio-app">'+loginMarkup()+'</div><noscript><p class="studio-login-note">Enable JavaScript to sign in and use the Owner Studio.</p></noscript></main>';
+    return '<main id="main" class="owner-studio"><div id="studio-app">'+loginMarkup()+'</div><noscript><p class="studio-login-note">Enable JavaScript to sign in.</p></noscript></main>';
   }
 
   const editableForms='#studio-content-form,[data-product-form],#studio-custom-product-form';
@@ -105,8 +105,8 @@
     const status=stateApi().getStatus();
     if(status.conflict)return 'Another tab has newer Studio changes. Reload before editing.';
     if(!status.persisted)return 'Browser storage is unavailable. Changes are kept only until this page closes.';
-    if(hasUnsavedEntries())return 'Unsaved entries · use this form’s Save button.';
-    return `Saved on this browser · revision ${status.revision}`;
+    if(hasUnsavedEntries())return 'You have unsaved entries. Use this form’s Save button.';
+    return `Saved in this browser · revision ${status.revision}`;
   }
 
   function tabFromUrl(){
@@ -123,7 +123,7 @@
   function headerMarkup(state){
     const status=stateApi().getStatus();
     return `<header class="studio-top">
-      <div class="studio-title"><p class="eyebrow">Kiss It Good Buy · Owner Studio</p><h1>Try it. Save it.<br><em>Change it back.</em></h1><p>Design and practice on this browser. The real Shopify catalog, checkout, customers, and orders stay untouched.</p></div>
+      <div class="studio-title"><p class="eyebrow">Kiss It Good Buy · Owner Studio</p><h1>Try it. Save it.<br><em>Change it anytime.</em></h1><p>Make changes and try them out in this browser. The real Shopify catalog, checkout, customers, and orders stay untouched.</p></div>
       <div class="studio-actions">
         <p class="studio-persistence ${status.persisted?'saved':'warning'}" role="status"><span></span>${escape(statusText())}</p>
         <button class="button red" type="button" data-preview-store>Preview my storefront →</button>
@@ -171,7 +171,7 @@
       return `<button type="button" data-preset="${id}" aria-pressed="${active}"><span class="preset-swatches">${Object.values(preset.design).slice(0,4).map(color=>`<i style="background:${color}"></i>`).join('')}</span><strong>${preset.label}</strong>${active?'<span class="studio-preset-status">Current palette</span>':''}</button>`;
     }).join('');
     return `<section class="studio-panel design-panel" aria-labelledby="design-title">
-      <div class="studio-panel-heading"><p class="eyebrow">Design</p><h2 id="design-title">Shape the feeling.</h2><p>Start with a complete palette, then tune type, spacing, borders, photography, and the home-page composition.</p></div>
+      <div class="studio-panel-heading"><p class="eyebrow">Design</p><h2 id="design-title">Make it feel right.</h2><p>Start with a complete color palette, then adjust the type, spacing, borders, photos, and homepage layout.</p></div>
       <div class="studio-preset-grid">${presets}</div>
       <div class="studio-design-grid">
         <fieldset class="studio-card"><legend>Color palette</legend><div class="studio-colors">${colors.map(([name,label])=>`<label><span>${label}</span><div><input type="color" value="${design[name]}" data-color-picker="${name}" aria-label="Choose ${label} color"><input type="text" name="${name}" value="${design[name]}" pattern="#[0-9A-Fa-f]{6}" maxlength="7" data-design-field aria-label="${label} hex color"></div></label>`).join('')}</div></fieldset>
@@ -196,7 +196,7 @@
     const c=state.draft.content;
     const input=(name,label,value,type='text')=>`<label class="studio-field"><span>${label}</span><input type="${type}" name="${name}" value="${escape(value)}" required></label>`;
     return `<section class="studio-panel content-panel" aria-labelledby="content-title">
-      <div class="studio-panel-heading"><p class="eyebrow">Words & contact</p><h2 id="content-title">Sound like the gallery.</h2><p>Edit the most visible welcome and contact details. These changes appear only in Owner Studio preview mode.</p></div>
+      <div class="studio-panel-heading"><p class="eyebrow">Words & contact</p><h2 id="content-title">Make it sound like the gallery.</h2><p>Edit the main welcome message and contact details. These changes appear only in your Owner Studio preview.</p></div>
       <form id="studio-content-form" class="studio-card studio-content-form">
         <section class="studio-content-conflict" data-content-conflict role="alert" hidden>
           <h3 data-conflict-title></h3>
@@ -259,7 +259,7 @@
     const products=baseProducts().filter(product=>!query||[product.title,product.itemNumber,product.vendor,product.sourceProductType].some(value=>String(value||'').toLowerCase().includes(query)));
     const shown=products.slice(0,Math.max(20,ui.inventoryPage*20));
     return `<section class="studio-panel inventory-panel" aria-labelledby="inventory-title">
-      <div class="studio-panel-heading"><p class="eyebrow">Practice inventory</p><h2 id="inventory-title">Try the complete store.</h2><p>Edit how real catalog pieces appear in your browser-local practice preview, or add clearly marked sample pieces. Shopify remains the source of truth outside preview mode.</p></div>
+      <div class="studio-panel-heading"><p class="eyebrow">Practice inventory</p><h2 id="inventory-title">Try the whole store.</h2><p>Change how current catalog pieces appear in your practice preview, or add clearly marked sample pieces. The live Shopify catalog stays unchanged.</p></div>
       <div class="studio-inventory-tools"><label><span>Search ${baseProducts().length} real listings</span><input type="search" id="studio-product-search" value="${escape(ui.search)}" placeholder="Title, maker, item number…"></label><strong>${products.length} found</strong></div>
       <div class="studio-product-list">${shown.map(product=>productEditor(product,state.draft)).join('')}${shown.length<products.length?'<button class="button outline studio-load-more" type="button" data-load-products>Show 20 more</button>':''}</div>
       <section class="studio-demo-section"><div class="studio-panel-heading"><p class="eyebrow">Optional sample piece</p><h3>Add something to practice with.</h3><p>Sample pieces exist only in this browser and are labeled as Owner Studio inventory.</p></div>
@@ -281,7 +281,7 @@
   function versionsPanel(state){
     const status=stateApi().getStatus();
     return `<section class="studio-panel versions-panel" aria-labelledby="versions-title">
-      <div class="studio-panel-heading"><p class="eyebrow">Saved versions & recovery</p><h2 id="versions-title">Experiment with impunity.</h2><p>Name the designs worth keeping. Undo small changes, restore a complete version, or keep a JSON backup outside this browser.</p></div>
+      <div class="studio-panel-heading"><p class="eyebrow">Saved versions & recovery</p><h2 id="versions-title">Try things. You can always go back.</h2><p>Name any design you want to keep. Undo smaller changes, restore a saved version, or download a backup.</p></div>
       <div class="studio-history-tools">
         <button class="button outline" type="button" data-undo ${status.canUndo?'':'disabled'}>Undo last change</button>
         <button class="button outline" type="button" data-redo ${status.canRedo?'':'disabled'}>Redo</button>
@@ -290,26 +290,26 @@
         <button class="text-link" type="button" data-reset-studio>Reset draft to original</button>
       </div>
       <form id="studio-version-form" class="studio-save-version"><label><span>Name this version</span><input name="name" maxlength="80" placeholder="For example, warmer gallery edit" required></label><button class="button red" type="submit">Save version</button></form>
-      <div class="studio-version-list">${state.versions.length?state.versions.slice().reverse().map(version=>`<article><div><strong>${escape(version.name)}</strong><span>Saved ${date(version.createdAt)}</span></div><button class="button outline" type="button" data-restore-version="${escape(version.id)}">Restore</button><button class="text-link" type="button" data-delete-version="${escape(version.id)}">Delete</button></article>`).join(''):`<div class="studio-empty"><h3>No saved versions yet.</h3><p>${status.persisted?'Your current draft is still saved automatically on this browser.':'Browser storage is unavailable, so export a backup before leaving this page if you want to keep the draft.'}</p></div>`}</div>
+      <div class="studio-version-list">${state.versions.length?state.versions.slice().reverse().map(version=>`<article><div><strong>${escape(version.name)}</strong><span>Saved ${date(version.createdAt)}</span></div><button class="button outline" type="button" data-restore-version="${escape(version.id)}">Restore</button><button class="text-link" type="button" data-delete-version="${escape(version.id)}">Delete</button></article>`).join(''):`<div class="studio-empty"><h3>No saved versions yet.</h3><p>${status.persisted?'Your current draft is still saved automatically in this browser.':'Browser storage is unavailable, so export a backup before leaving this page if you want to keep the draft.'}</p></div>`}</div>
     </section>`;
   }
 
   function ordersPanel(state){
     const labels={placed:'Placed',confirmed:'Confirmed',ready_for_pickup:'Ready for pickup',completed:'Completed',cancelled:'Cancelled'};
     return `<section class="studio-panel orders-panel" aria-labelledby="orders-title">
-      <div class="studio-panel-heading"><p class="eyebrow">Practice orders</p><h2 id="orders-title">Test the handoff.</h2><p>Practice checkout creates local sample orders here. No payment, reservation, message, customer record, or real order is created.</p></div>
+      <div class="studio-panel-heading"><p class="eyebrow">Practice orders</p><h2 id="orders-title">Try the order process.</h2><p>Practice checkout saves sample orders here in this browser. It does not charge anyone, reserve an item, message a customer, or create a real order.</p></div>
       ${state.orders.length?'<button class="text-link studio-clear-orders" type="button" data-clear-orders>Clear all practice orders</button>':''}
       <div class="studio-order-list">${state.orders.length?state.orders.slice().reverse().map(order=>`<article class="studio-order"><div class="studio-order-top"><div><span class="eyebrow">PRACTICE · ${escape(order.id)}</span><h3>${order.items.length} ${order.items.length===1?'piece':'pieces'} · ${money(order.totalCents)}</h3><p>${date(order.createdAt)}</p></div><label><span>Status</span><select data-order-status="${escape(order.id)}">${Object.entries(labels).map(([value,label])=>`<option value="${value}" ${order.status===value?'selected':''}>${label}</option>`).join('')}</select></label></div><ul>${order.items.map(item=>`<li><span>${escape(item.productTitle)} × ${item.quantity}</span><strong>${money(item.priceCents*item.quantity)}</strong></li>`).join('')}</ul></article>`).join(''):'<div class="studio-empty"><h3>No practice orders yet.</h3><p>Preview your storefront, add a piece to the practice bag, and complete the practice checkout.</p><button class="button red" type="button" data-preview-store>Preview & place a practice order →</button></div>'}</div>
     </section>`;
   }
 
   function activityPanel(state){
-    const statusLabels={new:'New practice item',reviewed:'Reviewed in practice',replied:'Reply practiced'};
+    const statusLabels={new:'New',reviewed:'Reviewed',replied:'Practice reply written'};
     const kindLabels={newsletter:'Newsletter signup',consignment:'Consignment inquiry'};
     return `<section class="studio-panel activity-panel" aria-labelledby="activity-title">
-      <div class="studio-panel-heading"><p class="eyebrow">Practice activity</p><h2 id="activity-title">Rehearse the follow-through.</h2><p>Sample newsletter signups and consignment inquiries created in preview mode appear here. They stay in this browser; no message, subscription, customer record, or reply is sent.</p></div>
+      <div class="studio-panel-heading"><p class="eyebrow">Practice activity</p><h2 id="activity-title">See what happens next.</h2><p>Newsletter signups and consignment inquiries made in preview mode show up here as samples. Nothing is submitted, added to a customer record, or sent to anyone.</p></div>
       ${state.messages.length?'<button class="text-link studio-clear-messages" type="button" data-clear-messages>Clear all practice activity</button>':''}
-      <div class="studio-message-list">${state.messages.length?state.messages.slice().reverse().map(message=>`<article class="studio-activity-card"><div class="studio-activity-top"><div><span class="eyebrow">PRACTICE · ${escape(kindLabels[message.kind]||message.kind)}</span><h3>${escape(message.title)}</h3><p>${date(message.createdAt)}</p></div><label><span>Follow-up status</span><select data-message-status="${escape(message.id)}">${Object.entries(statusLabels).map(([value,label])=>`<option value="${value}" ${message.status===value?'selected':''}>${label}</option>`).join('')}</select></label></div><div class="studio-activity-body">${escape(message.body).replaceAll('\n','<br>')}</div><small>No real communication was sent.</small></article>`).join(''):'<div class="studio-empty"><h3>No practice activity yet.</h3><p>Preview the storefront, try a newsletter signup or prepare a consignment inquiry, then return here to practice the owner workflow.</p><button class="button red" type="button" data-preview-store>Preview the activity flow →</button></div>'}</div>
+      <div class="studio-message-list">${state.messages.length?state.messages.slice().reverse().map(message=>`<article class="studio-activity-card"><div class="studio-activity-top"><div><span class="eyebrow">PRACTICE · ${escape(kindLabels[message.kind]||message.kind)}</span><h3>${escape(message.title)}</h3><p>${date(message.createdAt)}</p></div><label><span>Follow-up status</span><select data-message-status="${escape(message.id)}">${Object.entries(statusLabels).map(([value,label])=>`<option value="${value}" ${message.status===value?'selected':''}>${label}</option>`).join('')}</select></label></div><div class="studio-activity-body">${escape(message.body).replaceAll('\n','<br>')}</div><small>No real communication was sent.</small></article>`).join(''):'<div class="studio-empty"><h3>No practice activity yet.</h3><p>Preview the storefront and try a newsletter signup or consignment inquiry. Then come back here to review what was recorded.</p><button class="button red" type="button" data-preview-store>Open the practice storefront →</button></div>'}</div>
     </section>`;
   }
 
@@ -372,7 +372,7 @@
       if(!signedIn())throw new Error('Sign in to Owner Studio to make changes.');
       if(stateApi().getStatus().conflict)throw new Error('Another tab has newer Studio changes. Reload this page before editing.');
       ui.mutating=true;work();markFormSaved(form);ui.mutating=false;
-      const persisted=stateApi().getStatus().persisted;ui.message=persisted?(success||''):'Change kept for this visit only. Browser storage could not save it. Export a backup before closing or reloading.';ui.messageKind=persisted?'status':'error';renderApp();
+      const persisted=stateApi().getStatus().persisted;ui.message=persisted?(success||''):'This change will last only until you close or reload this page. Browser storage could not save it, so export a backup first.';ui.messageKind=persisted?'status':'error';renderApp();
     }
     catch(error){ui.mutating=false;if(onError?.(error)!==true)show(error?.message||'That change could not be saved.','error');}
     finally{ui.keepDesignControls=false;ui.mutating=false;}
@@ -531,7 +531,7 @@
   function bind(host){
     host.addEventListener('click',async event=>{
       if(event.target.closest('[data-studio-signout]')){
-        if(hasUnsavedEntries())openConfirm({title:'Sign out with unsaved entries?',copy:'Entries you have not saved will be discarded. Your saved draft, versions, and practice records remain on this browser.',actionLabel:'Discard entries and sign out',trigger:event.target.closest('[data-studio-signout]'),work:signOut});
+        if(hasUnsavedEntries())openConfirm({title:'Sign out with unsaved entries?',copy:'Entries you have not saved will be discarded. Your saved draft, versions, and practice records will stay in this browser.',actionLabel:'Discard entries and sign out',trigger:event.target.closest('[data-studio-signout]'),work:signOut});
         else signOut();return;
       }
       if(!signedIn())return;
@@ -544,17 +544,17 @@
       const useSaved=event.target.closest('[data-content-use-saved]');
       if(useSaved&&ui.contentConflict){
         const form=host.querySelector('#studio-content-form'),conflict=ui.contentConflict,field=form?.elements?.namedItem(conflict.field),saved=conflict.savedValue,latest=current().draft.content[conflict.field];
-        if(latest!==saved){ui.contentConflict={field:conflict.field,savedValue:latest};ui.message='A still newer saved value arrived. Review the updated comparison before choosing.';ui.messageKind='error';refreshFeedback();return;}
+        if(latest!==saved){ui.contentConflict={field:conflict.field,savedValue:latest};ui.message='That field changed again while you were reviewing it. Check the updated comparison before choosing.';ui.messageKind='error';refreshFeedback();return;}
         if(field){field.value=saved;field.defaultValue=saved;}
         delete ui.contentExpected[conflict.field];ui.contentConflict=null;
-        if(form.reportValidity())saveContentForm(form,'The newer saved value was kept with your other unsaved changes.');else{ui.message='The newer saved value is in the form. Correct the highlighted field before saving your other entries.';ui.messageKind='error';refreshFeedback();}return;
+        if(form.reportValidity())saveContentForm(form,'The newer value and your other changes were saved.');else{ui.message='The newer value is in the form. Correct the highlighted field before saving your other entries.';ui.messageKind='error';refreshFeedback();}return;
       }
       const useMine=event.target.closest('[data-content-use-mine]');
       if(useMine&&ui.contentConflict){
         const form=host.querySelector('#studio-content-form');
         if(!form.reportValidity())return;
         const conflict=ui.contentConflict;ui.contentExpected[conflict.field]=conflict.savedValue;ui.contentConflict=null;
-        saveContentForm(form,'Your entry was saved with the other unsaved changes.');return;
+        saveContentForm(form,'Your entry and the other changes were saved.');return;
       }
       const tab=event.target.closest('[data-studio-tab]');if(tab){if(requireSavedEntries())setTab(tab.dataset.studioTab);return;}
       if(event.target.closest('[data-load-products],[data-reset-product],[data-delete-custom]')&&!requireSavedEntries())return;
@@ -573,9 +573,9 @@
       const removeCustom=event.target.closest('[data-delete-custom]');if(removeCustom){const customProducts=current().draft.customProducts.filter(item=>item.handle!==removeCustom.dataset.deleteCustom);action(()=>stateApi().updateDraft({customProducts}),'Sample piece removed.');return;}
       if(event.target.closest('[data-load-products]')){ui.inventoryPage++;renderApp();return;}
       const clearOrders=event.target.closest('[data-clear-orders]');
-      if(clearOrders){openConfirm({title:'Clear all practice orders?',copy:'Every browser-local practice order will be removed. This does not affect Shopify or any real order, and it cannot be undone.',actionLabel:'Clear practice orders',trigger:clearOrders,restoreSelector:'[data-studio-tab="orders"]',work:()=>action(()=>stateApi().clearOrders(),'Practice orders cleared.')});return;}
+      if(clearOrders){openConfirm({title:'Clear all practice orders?',copy:'Every practice order saved in this browser will be removed. This does not affect Shopify or any real order, and it cannot be undone.',actionLabel:'Clear practice orders',trigger:clearOrders,restoreSelector:'[data-studio-tab="orders"]',work:()=>action(()=>stateApi().clearOrders(),'Practice orders cleared.')});return;}
       const clearMessages=event.target.closest('[data-clear-messages]');
-      if(clearMessages){openConfirm({title:'Clear all practice activity?',copy:'Every browser-local sample newsletter signup and consignment inquiry will be removed. No real communication is affected, and this cannot be undone.',actionLabel:'Clear practice activity',trigger:clearMessages,restoreSelector:'[data-studio-tab="activity"]',work:()=>action(()=>stateApi().clearMessages(),'Practice activity cleared.')});}
+      if(clearMessages){openConfirm({title:'Clear all practice activity?',copy:'Every sample newsletter signup and consignment inquiry saved in this browser will be removed. No real communication is affected, and this cannot be undone.',actionLabel:'Clear practice activity',trigger:clearMessages,restoreSelector:'[data-studio-tab="activity"]',work:()=>action(()=>stateApi().clearMessages(),'Practice activity cleared.')});}
     });
     host.addEventListener('input',event=>{
       if(!signedIn())return;

@@ -231,7 +231,7 @@ assert.equal(placardCity.textContent, 'Grapevine, TX 76052');
 assert.equal(addressText.nodeValue, 'Visit 42 New Gallery Road in Grapevine, TX 76052.');
 
 const inactiveCheckout = Runtime.checkoutPage([], false);
-assert.match(inactiveCheckout, /Open the Owner Studio/);
+assert.match(inactiveCheckout, /href="studio\.html">Log in/);
 assert.doesNotMatch(inactiveCheckout, /practice-order-form/);
 
 const emptyCheckout = Runtime.checkoutPage([], true);
@@ -253,7 +253,7 @@ assert.match(populatedCheckout, /practice-order-form/);
 assert.match(populatedCheckout, /\$250\.00/);
 assert.match(populatedCheckout, /&lt;img src=x onerror=alert\(1\)&gt;/);
 assert.doesNotMatch(populatedCheckout, /<img src=x onerror=/);
-assert.match(populatedCheckout, /No card details are needed or accepted/);
+assert.match(populatedCheckout, /doesn’t collect payments or card details/);
 
 for (const invalidLine of [
   { ...line, available: false },
