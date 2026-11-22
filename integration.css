@@ -553,14 +553,27 @@ body{background:var(--cream);color:var(--ink)}
 .location-placard{background:var(--celadon);border:0;border-top:var(--border-width) solid var(--frame);padding:42px}
 .location-placard strong{font:400 clamp(54px,5.6vw,85px)/1 Georgia,serif;letter-spacing:-.055em}
 .hours>div{border-width:1px;font-size:15px}.social-band{background:var(--cream);border-top-color:var(--coral);border-bottom:1px solid var(--line)}
-.site-footer{padding-top:58px;border-top:var(--border-width) solid var(--coral)}
-.footer-logo{background:transparent;padding:0;border:0;width:180px}
-.footer-grid h3{font-size:25px;line-height:1.2;margin-bottom:18px}
+.site-footer{padding-top:clamp(30px,3vw,44px);border-top:var(--border-width) solid var(--coral)}
+.footer-logo{display:block;background:transparent;padding:0;border:0;width:100%;height:auto}
+.footer-grid h3{font-size:25px;line-height:1.2;margin:0 0 18px}
 .footer-grid p,.footer-grid a{font-size:13px;line-height:1.8}
 .newsletter-block{border:0;border-bottom:var(--border-width) solid var(--frame);padding:32px;background:var(--coral);gap:30px}
 .newsletter-block h3{font-size:34px}.newsletter-block p{font-size:14px}
 .newsletter-form .button{background:var(--cream);border-color:var(--frame)}
 .newsletter-form input{border-width:1px;font-size:15px}
+.footer-brand { min-width: 0; }
+.footer-signature { width: min(100%, 218px); text-align: center; }
+.footer-home { display: block; }
+.footer-signature p { margin: 8px 0 0; color: var(--ink); font-size: 13px; line-height: 1.45; }
+.footer-signature p span { margin-inline: .22em; color: var(--red); }
+.footer-contact { display: grid; justify-items: center; width: min(100%, 218px); margin: 14px 0 0; font-style: normal; }
+.footer-grid .footer-contact a[href] { display: inline-flex; align-items: center; margin: 0; min-height: 30px; font-size: 14px; }
+@media (max-width: 640px) {
+  .footer-brand { grid-column: 1 / -1; display: grid; justify-items: center; gap: 8px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+  .footer-signature { width: min(100%, 208px); }
+  .footer-contact { display: flex; justify-content: center; flex-wrap: wrap; width: 100%; gap: 0 20px; margin: 0; }
+  .footer-grid .footer-contact a[href] { min-height: 44px; }
+}
 .footer-policies{border-top:1px solid var(--line)}
 .measure-note{border-top:var(--border-width) solid var(--coral);background:var(--cream)}
 .planner-intro h1{font:400 clamp(44px,5vw,70px)/1.06 Georgia,serif}
@@ -621,7 +634,7 @@ body{background:var(--cream);color:var(--ink)}
  .archive-grid figure:nth-child(2),.archive-grid figure:nth-child(3){margin-top:0}
  .visit-grid{padding-top:35px;padding-bottom:40px;gap:32px}.visit-grid>div>p:not(.eyebrow){font-size:16px}
  .location-placard{padding:28px}.location-placard strong{font-size:65px}
- .site-footer{padding-top:37px}.footer-logo{width:155px}.footer-grid h3{font-size:24px}.footer-grid p,.footer-grid a{font-size:13px}
+ .site-footer{padding-top:28px}.footer-grid h3{font-size:24px}.footer-grid p,.footer-grid a{font-size:13px}
  .newsletter-block{padding:25px 20px}.newsletter-block h3{font-size:29px}.newsletter-block p{font-size:13px}
  .newsletter-form .button{padding-inline:14px}.newsletter-form input{font-size:14px}
  .planner-intro h1{font-size:44px}
