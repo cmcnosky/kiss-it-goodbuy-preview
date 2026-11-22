@@ -86,12 +86,16 @@ jobs:
             catalog-clarity-${{ runner.os }}-
 
       - name: Sharpen merchant originals at storefront sizes
-        run: >-
-          /usr/bin/python3 _build-tools/sharpen-catalog.py
-          --inventory .build/dist/inventory.json
-          --output-dir .build/dist/assets/catalog-clarity
-          --manifest .build/dist/photo-sharpness.js
-          --cache .build/photo-cache
+        run: |
+          /usr/bin/python3 _build-tools/sharpen-catalog.py \
+            --inventory .build/dist/inventory.json \
+            --output-dir .build/dist/assets/catalog-clarity \
+            --manifest .build/dist/photo-sharpness.js \
+            --cache .build/photo-cache \
+            --report .build/photo-report.json || {
+              if [[ -f .build/photo-report.json ]]; then jq -c '.errors[]' .build/photo-report.json; fi
+              exit 1
+            }
 
       - name: Render static entry points and product pages
         run: node .build/scripts/render-pages.mjs --dist .build/dist
