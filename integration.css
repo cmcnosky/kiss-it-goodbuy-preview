@@ -442,8 +442,8 @@ body{background:var(--cream);color:var(--ink)}
   .utility .utility-hours, .utility-phone::before { display: none; }
   .utility-phone { padding-inline-start: 0; }
 }
-@media (max-width: 360px) {
-  .utility-location .icon { display: none; }
+@media (max-width: 374px) {
+  .utility-neighborhood { display: none; }
 }
 .site-header{border-bottom:1px solid var(--line)}
 .site-header .header-inner{min-height:118px;padding-block:7px;gap:24px}
