@@ -5,6 +5,7 @@ import concurrent.futures
 import hashlib
 import io
 import json
+import os
 import re
 import sys
 import tempfile
@@ -306,6 +307,22 @@ def cache_path(cache, key, width):
     return cache / "renditions" / f"{identity}.jpg"
 
 
+def publish_derivative(destination, encoded, digest):
+    """Publish complete bytes once, then verify a concurrently published match."""
+    if not destination.exists():
+        # A distinct catalog URL can legitimately yield the same rendition.
+        # Exposing the destination during a write makes readers see partial bytes.
+        with tempfile.NamedTemporaryFile(dir=destination.parent, prefix=".derivative-") as temporary:
+            temporary.write(encoded)
+            temporary.flush()
+            try:
+                os.link(temporary.name, destination)
+            except FileExistsError:
+                pass
+    if hashlib.sha256(destination.read_bytes()).hexdigest() != digest:
+        raise ValueError(f"content-addressed derivative collision at {destination}")
+
+
 def render_photo(item, output_dir, cache):
     url, declared_width, declared_height = item
     key = photo_key(url)
@@ -359,10 +376,7 @@ def render_photo(item, output_dir, cache):
         digest = hashlib.sha256(encoded).hexdigest()
         name = digest[:24] + ".jpg"
         destination = output_dir / name
-        if not destination.exists():
-            destination.write_bytes(encoded)
-        elif hashlib.sha256(destination.read_bytes()).hexdigest() != digest:
-            raise ValueError(f"content-addressed derivative collision at {destination}")
+        publish_derivative(destination, encoded, digest)
         height = max(1, round(image.height * width / image.width))
         sources.append([width, height, "assets/catalog-clarity/" + name])
         if metrics:
