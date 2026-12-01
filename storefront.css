@@ -927,6 +927,114 @@ img.main-product-image {
   .product-thumbnails { scroll-behavior: auto; }
 }
 
+/* Card labels and controls shared by the catalog and editorial shelves. */
+body .product .save {
+  width: 44px;
+  height: 44px;
+}
+
+body .product .object-tag,
+body .product .object-tag span {
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.catalog-page .shop-main .product .product-title,
+.product-page .related-products .product-title {
+  font-size: 16px;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+body .product .card-dimensions {
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+body .product .previous-price {
+  font-size: 12px;
+}
+
+body .product .card-add {
+  min-height: 48px;
+  font-size: 12px;
+}
+
+.catalog-page .results-line {
+  font-size: 13px;
+}
+
+.catalog-page .results-line > a {
+  min-height: 44px;
+  font-size: 12px;
+}
+
+.catalog-page .catalog-status {
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.product-page .product-purchase h1 {
+  text-wrap: balance;
+}
+
+.product-page .product-availability {
+  font-size: 13px;
+}
+
+.product-page .product-facts dt,
+.product-page .product-facts dd,
+.product-page .product-reassurance details > :not(summary) {
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.cart-page .cart-line-info p,
+.cart-page .cart-summary small,
+.cart-page .cart-summary .form-note {
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.cart-page .cart-remove {
+  min-height: 44px;
+  font-size: 13px;
+}
+
+.shortlist-page .shortlist-tools,
+.shortlist-page .compare-table th,
+.shortlist-page .compare-table td {
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.shortlist-page .compare-remove {
+  min-height: 44px;
+  font-size: 12px;
+}
+
+.shortlist-page .measure-note p {
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+@media (max-width: 640px) {
+  body .product .save {
+    right: 8px;
+    top: 8px;
+  }
+
+  .shortlist-page .compare-table th,
+  .shortlist-page .compare-table td {
+    min-width: 190px;
+    font-size: 13px;
+  }
+
+  .shortlist-page .compare-table th:first-child {
+    font-size: 12px;
+  }
+}
+
 /* The picture gets the space between the fixed header and controls. */
 .photo-dialog[open] {
   --viewer-gutter: 10px;

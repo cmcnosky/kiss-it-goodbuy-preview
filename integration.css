@@ -955,3 +955,192 @@ body{background:var(--cream);color:var(--ink)}
   .light-chapter .chapter-shop > .text-link { justify-self: start }
   .light-chapter .chapter-pieces { grid-column: 2; grid-row: 1 / 6; align-self: center; margin: 0 }
 }
+
+/* The showroom photograph and its label share one mat, like a gallery print. */
+.affection-hero .room-welcome {
+  padding: clamp(32px, 4.3vw, 78px) var(--space);
+}
+.affection-hero .room-welcome .eyebrow {
+  font-size: .78rem;
+  letter-spacing: .11em;
+}
+.affection-hero .room-welcome h1 {
+  margin: 16px 0 19px;
+  line-height: .98;
+  letter-spacing: -.052em;
+}
+.affection-hero .welcome-action {
+  gap: 14px 24px;
+  max-width: 100%;
+}
+.affection-hero .welcome-action > p {
+  max-width: 33ch;
+  margin-bottom: 8px;
+}
+.affection-hero .welcome-action .button.red {
+  background: var(--frame);
+  color: var(--cream);
+  border-color: var(--frame);
+  min-height: 48px;
+  padding: 12px 23px;
+  font-size: 1rem;
+}
+.affection-hero .welcome-action .button.red:hover,
+.affection-hero .welcome-action .button.red:focus-visible {
+  background: var(--ink);
+  border-color: var(--ink);
+}
+.affection-hero .welcome-action .text-link,
+.gallery-cat-caption .text-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: .94rem;
+}
+.affection-hero .gallery-print {
+  min-height: clamp(400px, 35vw, 570px);
+  padding: clamp(16px, 2.4vw, 36px) clamp(18px, 2.7vw, 42px) 0;
+  border: 0;
+}
+.affection-hero .gallery-print .gallery-cat-caption {
+  background: var(--celadon);
+  padding: 12px 0 16px;
+  border: 0;
+  column-gap: 12px;
+}
+.print-title { display: grid; gap: 3px; }
+.print-title small, .study-label {
+  font: 600 .75rem/1.4 Grotesk, Arial, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: .10em;
+}
+.print-title strong { font-size: clamp(1.35rem, 1.9vw, 1.85rem); }
+.gallery-print-image { outline: 1px solid rgba(62, 49, 39, .22); }
+
+.gallery-finder {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(20px, 4vw, 64px);
+  padding: 18px var(--space);
+  background: var(--coral);
+  border-bottom: var(--border-width) solid var(--frame);
+}
+.gallery-finder > label {
+  flex: none;
+  font: 400 clamp(1.6rem, 2.3vw, 2.1rem)/1.2 Georgia, serif;
+  letter-spacing: -.025em;
+}
+.gallery-finder .finder-form {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(100%, 640px);
+  margin: 0;
+  padding: 0 0 0 14px;
+  background: var(--cream);
+  border: 1px solid var(--frame);
+}
+.finder-form .icon { flex: 0 0 19px; }
+.gallery-finder input {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 0;
+  border: 0;
+  color: var(--ink);
+  background: transparent;
+  font: inherit;
+  font-size: 1rem;
+}
+.gallery-finder button {
+  align-self: stretch;
+  height: auto;
+  min-height: 46px;
+  min-width: 76px;
+  padding: 8px 12px;
+  border: 0;
+  border-left: 1px solid var(--frame);
+  background: var(--frame);
+  color: var(--cream);
+  font: 700 .94rem/1.2 Grotesk, Arial, sans-serif;
+}
+.gallery-finder button:hover { background: var(--ink); }
+.gallery-discovery .discovery-heading, .gallery-discovery .arrival-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px 24px;
+  flex-wrap: wrap;
+}
+.gallery-discovery .discovery-heading > a, .gallery-discovery .arrival-heading > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin: 0;
+  font-size: .94rem;
+}
+.gallery-discovery .department-portraits { margin-top: 16px; }
+.gallery-discovery .discovery-foot .catalog-status,
+.newsletter-form small, .site-footer .footer-policies a, .site-footer .footer-bottom a {
+  font-size: .8rem;
+  line-height: 1.55;
+}
+.header-actions .saved-count[hidden], .header-actions .cart-count[hidden] { display: none; }
+.header-actions :is(.saved-count, .cart-count):not([hidden]) {
+  min-width: 19px;
+  height: 19px;
+  display: inline-grid;
+  place-items: center;
+  border: 0;
+  border-radius: 100px;
+  font: 700 .72rem/1 Grotesk, Arial, sans-serif;
+  background: var(--frame);
+  color: var(--cream);
+}
+@media (min-width: 701px) {
+  .affection-hero .gallery-print { border-left: 1px solid var(--line); }
+}
+@media (max-width: 700px) {
+  .affection-hero .room-welcome { padding: 27px var(--space) 20px; }
+  .affection-hero .room-welcome h1 { font-size: clamp(3rem, 12vw, 4rem); line-height: 1.02; margin: 8px 0 10px; }
+  .affection-hero .room-welcome h1 br { display: none; }
+  .affection-hero .welcome-action { gap: 6px 18px; }
+  .affection-hero .welcome-action > p { max-width: none; font-size: 1rem; line-height: 1.45; margin-bottom: 8px; }
+  .affection-hero .welcome-action .button.red { padding: 10px 16px; min-height: 44px; }
+  .affection-hero .gallery-print { min-height: 0; padding: 14px var(--space) 0; }
+  .gallery-print-image { aspect-ratio: 1.6; }
+  .affection-hero .gallery-print .gallery-cat-caption { padding: 8px 0 12px; }
+  .gallery-finder { display: grid; grid-template-columns: minmax(0, 1fr); gap: 9px; padding-block: 18px 20px; }
+  .gallery-finder .finder-form { width: 100%; }
+  .gallery-discovery .discovery-heading, .gallery-discovery .arrival-heading { row-gap: 0; }
+  .gallery-discovery .discovery-heading h2, .gallery-discovery .arrival-heading h2 { margin: 0; }
+  .gallery-discovery .department-portraits { margin-top: 8px; }
+}
+
+.site-footer .footer-hours { display: grid; align-content: start; gap: 3px; }
+.footer-hours span { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.footer-hours b { font-weight: 500; white-space: nowrap; }
+.site-footer .footer-grid > div > a, .site-footer .footer-hours { font-size: .875rem; line-height: 1.55; }
+.site-footer .footer-grid > div > a { padding-block: 5px; }
+.catalog-page #catalog-search { scroll-margin-block-start: 145px; }
+.gallery-home .gallery-proof span, .gallery-home .gallery-proof > a { font-size: .875rem; }
+
+.archive-photo-link { position: relative; }
+.archive-photo-link .photo-expand {
+  position: absolute;
+  right: 9px;
+  bottom: 9px;
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  background: var(--cream);
+  color: var(--ink);
+  border: 1px solid rgba(62, 49, 39, .38);
+  pointer-events: none;
+}
+.photo-expand .icon { width: 17px; height: 17px; }
+@media (hover: hover) {
+  .archive-photo-link .photo-expand { opacity: 0; }
+  .archive-photo-link:is(:hover, :focus-visible) .photo-expand { opacity: 1; }
+}

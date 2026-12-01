@@ -1629,7 +1629,7 @@ test('a consignment inquiry typed during startup stays in its form and off the U
     await page.locator('#item-description').fill('Oak chair');
     await page.locator('#item-condition').selectOption({ index: 1 });
     await page.locator('#item-notes').fill('One mark on the back.');
-    await expect(page.getByRole('button', { name: 'Prepare my email' })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Create email draft' })).toBeDisabled();
     await page.locator('#item-description').press('Enter');
     await expect(page).toHaveURL(/consign\.html$/);
   } finally {
@@ -1637,7 +1637,7 @@ test('a consignment inquiry typed during startup stays in its form and off the U
   }
   await page.waitForLoadState('load');
   await expect(page.locator('#item-description')).toBeFocused();
-  await page.getByRole('button', { name: 'Prepare my email' }).click();
+  await page.getByRole('button', { name: 'Create email draft' }).click();
   await expect(page.locator('#email-body')).toHaveValue(/Oak chair/);
   await expect(page.locator('#email-body')).toHaveValue(/One mark on the back/);
   await expect(page).toHaveURL(/consign\.html$/);

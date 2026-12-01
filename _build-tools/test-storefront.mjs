@@ -188,7 +188,7 @@ assert.equal((emptyHome.match(/class="empty chapter-empty"/g)||[]).length,3,'eac
 assert.ok(emptyHome.includes('No available lighting is shown online right now.'));
 assert.ok(emptyHome.includes('No available furniture or mirrors are shown online right now.'));
 assert.ok(emptyHome.includes('No available art or objects are shown online right now.'));
-assert.ok(emptyHome.includes('02 / FORM · From the online inventory'),'inventory wording must remain truthful when only the saved catalog is available');
+assert.ok(emptyHome.includes('From the online inventory'),'inventory wording must remain truthful when only the saved catalog is available');
 
 const matchLamp=fixtureProduct({title:'Fixture Table Lamp',type:'Table Lamp',collections:['lamps']});
 const matchMirror=fixtureProduct({title:'Fixture Art Deco Fan Mirror',type:'Wall Mirrors',collections:['mirrors-1']});

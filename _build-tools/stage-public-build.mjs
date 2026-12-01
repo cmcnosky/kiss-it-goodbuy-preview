@@ -45,7 +45,8 @@ const REQUIRED_ROOT_FILES = [
   'storefront-data.js',
   'style.css',
   'storefront.css',
-  'integration.css'
+  'integration.css',
+  'info-pages.css'
 ];
 const REQUIRED_TOOLS = [
   'render-pages.mjs',
