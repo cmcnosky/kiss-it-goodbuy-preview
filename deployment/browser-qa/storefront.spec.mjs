@@ -222,6 +222,28 @@ test('captures the default storefront proof when a proof directory is requested'
   await captureProof(page, 'default-storefront-desktop.png');
 });
 
+test('new arrivals can be browsed by keyboard when the shelf overflows', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/index.html', { waitUntil: 'load' });
+  const shelf = page.locator('#arrival-track');
+  const controls = page.locator('.arrival-controls');
+  if (await shelf.evaluate(element => element.scrollWidth > element.clientWidth + 2)) {
+    await expect(controls).toBeVisible();
+    const previous = controls.getByRole('button', { name: 'Previous arrivals' });
+    const next = controls.getByRole('button', { name: 'Next arrivals' });
+    await expect(previous).toBeDisabled();
+    await next.click();
+    await expect(previous).toBeEnabled();
+    await shelf.focus();
+    await shelf.press('End');
+    await expect(next).toBeDisabled();
+    await shelf.press('Home');
+    await expect(previous).toBeDisabled();
+  }
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await expect(controls).toBeHidden();
+});
+
 test('mobile menu opens, closes with Escape, and restores focus', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 812 });
   await page.goto('/index.html', { waitUntil: 'load' });
@@ -233,6 +255,14 @@ test('mobile menu opens, closes with Escape, and restores focus', async ({ page 
   await page.keyboard.press('Escape');
   await expect(menu).toHaveAttribute('aria-expanded', 'false');
   await expect(menu).toBeFocused();
+  await menu.click();
+  await page.keyboard.press('Tab');
+  const search = page.locator('#menu-query');
+  await expect(search).toBeFocused();
+  await search.fill('mirror');
+  await search.press('Enter');
+  await expect(page).toHaveURL(/collection\.html\?q=mirror$/);
+  await expect(page.locator('#catalog-search')).toHaveValue('mirror');
 });
 
 test('public storefront keeps Studio promotion private and exposes only a plain Log in path', async ({ page }) => {

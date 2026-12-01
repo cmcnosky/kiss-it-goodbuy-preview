@@ -49,7 +49,7 @@ function header(){const departments=[['','All finds'],['new-items','New arrivals
   <a class="utility-location" href="visit.html">${icon('pin')}<span class="utility-long">201 E. Franklin Street, <span class="utility-district">downtown </span>Grapevine</span><span class="utility-short"><span class="utility-neighborhood">Downtown </span>Grapevine</span></a>
   <span class="utility-hours"><span>Tue–Sat <b>10:30–6</b></span> <span>Sun <b>12–5</b></span></span>
   <a class="utility-phone" href="tel:+18174819754">817-481-9754</a>
-</div><header class="site-header"><div class="header-inner"><a class="wordmark" href="index.html" aria-label="Kiss It Good Buy home"><img src="assets/brand-header-readable-v2.svg" width="3012" height="1250" alt="Kiss It Good Buy — Furniture Consignment"></a><nav class="nav" id="main-nav" aria-label="Main navigation">${navItem('collection.html','Shop the finds')}${navItem('consign.html','Consign with us')}${navItem('visit.html','Visit the gallery')}${navItem('story.html','Our story')}<a class="mobile-inventory" href="${urls.account}">Customer account ↗</a><a class="mobile-inventory" href="${urls.portal}">Consignor account ↗</a><a class="mobile-login" href="studio.html">Log in</a></nav><div class="header-actions"><a class="icon-button" href="collection.html#catalog-search" aria-label="Search all inventory">${icon('search')}</a><details class="account-menu"><summary aria-label="Open account menu">${icon('user')}</summary><nav class="account-menu-panel" aria-label="Account options"><a href="${urls.account}">Customer account ↗</a><a href="${urls.portal}">Consignor account ↗</a><a href="studio.html">Log in</a></nav></details><a class="shortlist-link" href="shortlist.html" aria-label="Your shortlist">${icon('heart')}<span class="saved-count" ${saved.size ? '' : 'hidden'}>${saved.size||'0'}</span></a><a class="cart-link" href="cart.html" aria-label="Shopping bag">${icon('bag')}<span class="cart-count" ${cartLines.length ? '' : 'hidden'}>${cartLines.reduce((n,l)=>n+l.quantity,0)}</span></a><button class="icon-button menu-button" aria-label="Open menu" aria-expanded="false" aria-controls="main-nav" data-menu>${icon('menu')}</button></div></div></header><nav class="store-navigation ${page==='index.html'?'home-store-navigation':''}" aria-label="Shop by collection">${departments.map(([h,label])=>`<a href="collection.html${h?(h.startsWith('category:')?'?category='+encodeURIComponent(h.slice(9)):'?collection='+h+(h==='new-items'?'&sort=newest':'')):''}">${label}</a>`).join('')}<a href="collection.html?budget=500">$500 &amp; under</a><a href="collection.html?q=gift%20card">Gift cards</a></nav>`;}
+</div><header class="site-header"><div class="header-inner"><a class="wordmark" href="index.html" aria-label="Kiss It Good Buy home"><img src="assets/brand-header-readable-v2.svg" width="3012" height="1250" alt="Kiss It Good Buy — Furniture Consignment"></a><nav class="nav" id="main-nav" aria-label="Main navigation" tabindex="-1"><form class="menu-search" action="collection.html" role="search" aria-label="Search from the navigation"><label class="sr-only" for="menu-query">Search inventory</label><input id="menu-query" type="search" name="q" placeholder="Search the inventory"><button type="submit" aria-label="Search inventory">${icon('search')}</button></form>${navItem('collection.html','Shop the finds')}${navItem('consign.html','Consign with us')}${navItem('visit.html','Visit the gallery')}${navItem('story.html','Our story')}<a class="mobile-inventory" href="${urls.account}">Customer account ↗</a><a class="mobile-inventory" href="${urls.portal}">Consignor account ↗</a><a class="mobile-login" href="studio.html">Log in</a></nav><div class="header-actions"><a class="icon-button" href="collection.html#catalog-search" aria-label="Search all inventory">${icon('search')}</a><details class="account-menu"><summary aria-label="Open account menu">${icon('user')}</summary><nav class="account-menu-panel" aria-label="Account options"><a href="${urls.account}">Customer account ↗</a><a href="${urls.portal}">Consignor account ↗</a><a href="studio.html">Log in</a></nav></details><a class="shortlist-link" href="shortlist.html" aria-label="Your shortlist">${icon('heart')}<span class="saved-count" ${saved.size ? '' : 'hidden'}>${saved.size||'0'}</span></a><a class="cart-link" href="cart.html" aria-label="Shopping bag">${icon('bag')}<span class="cart-count" ${cartLines.length ? '' : 'hidden'}>${cartLines.reduce((n,l)=>n+l.quantity,0)}</span></a><button class="icon-button menu-button" aria-label="Open menu" aria-expanded="false" aria-controls="main-nav" data-menu>${icon('menu')}${icon('close')}</button></div></div></header><nav class="store-navigation ${page==='index.html'?'home-store-navigation':''}" aria-label="Shop by collection">${departments.map(([h,label])=>`<a href="collection.html${h?(h.startsWith('category:')?'?category='+encodeURIComponent(h.slice(9)):'?collection='+h+(h==='new-items'?'&sort=newest':'')):''}">${label}</a>`).join('')}<a href="collection.html?budget=500">$500 &amp; under</a><a href="collection.html?q=gift%20card">Gift cards</a></nav>`;}
 function footer(){return `<footer class="site-footer"><div class="footer-grid"><section class="footer-brand" aria-label="Gallery contact">
   <div class="footer-signature">
     <a class="footer-home" href="index.html" aria-label="Kiss It Good Buy home"><img class="footer-logo" src="assets/brand-header-readable-v2.svg" width="3012" height="1250" alt="Kiss It Good Buy — Furniture Consignment"></a>
@@ -226,7 +226,7 @@ function home(){
  <section class="gallery-discovery" aria-labelledby="discovery-title">
    <div class="discovery-heading"><h2 id="discovery-title">Shop by department</h2><a class="text-link" href="collection.html?budget=500">Browse finds $500 &amp; under</a></div>
    <nav class="department-portraits" aria-label="Shop by department">${visualDepartments()}</nav>
-   <div class="arrival-heading"><div><h2>New arrivals</h2></div><a class="text-link" href="collection.html?collection=new-items&amp;sort=newest">View all new arrivals</a></div>
+   <div class="arrival-heading"><div><h2>New arrivals</h2></div><div class="arrival-heading-actions"><div class="arrival-controls" aria-label="Browse new arrivals" hidden><button type="button" data-arrival-step="-1" aria-label="Previous arrivals" aria-controls="arrival-track">←</button><button type="button" data-arrival-step="1" aria-label="Next arrivals" aria-controls="arrival-track">→</button></div><a class="text-link" href="collection.html?collection=new-items&amp;sort=newest">View all new arrivals</a></div></div>
    <div class="arrival-track" id="arrival-track" role="region" aria-label="New arrivals" tabindex="0">${arrivals.length?arrivals.map(productCard).join(''):'<p>Explore the full inventory for the latest available pieces.</p>'}</div>
    <div class="discovery-foot">${snapshot()}<a href="planner.html">${icon('heart')} Check the fit and plan your pickup ${icon('arrow')}</a></div>
  </section>
@@ -437,7 +437,52 @@ function selectProductPhoto(index){
 }
 let productRefreshPending=false;
 function refreshProductMain(){const dialog=$('#photo-dialog');if(dialog?.open){productRefreshPending=true;return;}productRefreshPending=false;const main=$('#main'),focus=captureFocusState(main),state={variant:$('#product-variant')?.value,quantity:$('#product-quantity')?.value,photo:selectedPhotoIndex(),confirmation:$('#add-confirmation')&&!$('#add-confirmation').hidden?$('#add-confirmation').innerHTML:null};main.outerHTML=productWithPlanner();refreshQuickAddConfirmations($('#main'));const p=PRODUCTS.find(p=>p.handle===productHandle),variant=$('#product-variant');if(state.variant&&variant&&p?.variants.some(v=>v.id===state.variant))variant.value=state.variant;if(state.quantity!==undefined&&$('#product-quantity'))$('#product-quantity').value=state.quantity;selectProductPhoto(state.photo);if(state.confirmation!==null&&$('#add-confirmation')){$('#add-confirmation').innerHTML=state.confirmation;$('#add-confirmation').hidden=false;}updateVariant();loadPickup();restoreFocusState(focus,$('#main'));}
-function refreshHomeMain(){const main=$('#main'),focus=captureFocusState(main),query=$('#home-search')?.value,railPosition=$('#arrival-track')?.scrollLeft;main.outerHTML=home();refreshQuickAddConfirmations($('#main'));if(query!==undefined&&$('#home-search'))$('#home-search').value=query;if(railPosition!==undefined&&$('#arrival-track'))$('#arrival-track').scrollLeft=railPosition;restoreFocusState(focus,$('#main'));}
+let arrivalRailResizeObserver=null;
+let arrivalRailFrame=0;
+function updateArrivalRail(){
+ const track=$('#arrival-track'),controls=$('.arrival-controls');
+ if(!track||!controls)return;
+ const maximum=Math.max(0,track.scrollWidth-track.clientWidth);
+ const overflow=maximum>2;
+ controls.hidden=!overflow;
+ const previous=controls.querySelector('[data-arrival-step="-1"]'),next=controls.querySelector('[data-arrival-step="1"]');
+ if(previous)previous.disabled=!overflow||track.scrollLeft<=2;
+ if(next)next.disabled=!overflow||track.scrollLeft>=maximum-2;
+}
+function queueArrivalRailUpdate(){
+ cancelAnimationFrame(arrivalRailFrame);
+ arrivalRailFrame=requestAnimationFrame(updateArrivalRail);
+}
+function setupArrivalRail(){
+ arrivalRailResizeObserver?.disconnect();
+ arrivalRailResizeObserver=null;
+ const track=$('#arrival-track');
+ if(!track)return;
+ track.addEventListener('scroll',queueArrivalRailUpdate,{passive:true});
+ if(typeof ResizeObserver==='function'){
+  arrivalRailResizeObserver=new ResizeObserver(queueArrivalRailUpdate);
+  arrivalRailResizeObserver.observe(track);
+ }
+ queueArrivalRailUpdate();
+}
+function arrivalRailTarget(track,direction){
+ const current=track.scrollLeft;
+ const maximum=Math.max(0,track.scrollWidth-track.clientWidth);
+ const trackLeft=track.getBoundingClientRect().left;
+ const stops=$$('.product',track).map(card=>card.getBoundingClientRect().left-trackLeft+current);
+ const target=direction<0
+  ? [...stops].reverse().find(position=>position<current-2)??0
+  : stops.find(position=>position>current+2)??maximum;
+ if(direction<0&&target<44)return 0;
+ if(direction>0&&maximum-target<44)return maximum;
+ return target;
+}
+function moveArrivalRail(direction){
+ const track=$('#arrival-track');
+ if(!track)return;
+ track.scrollTo({left:arrivalRailTarget(track,direction),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+}
+function refreshHomeMain(){const main=$('#main'),focus=captureFocusState(main),query=$('#home-search')?.value,railPosition=$('#arrival-track')?.scrollLeft;main.outerHTML=home();refreshQuickAddConfirmations($('#main'));if(query!==undefined&&$('#home-search'))$('#home-search').value=query;if(railPosition!==undefined&&$('#arrival-track'))$('#arrival-track').scrollLeft=railPosition;setupArrivalRail();restoreFocusState(focus,$('#main'));}
 function refreshCatalogResults(){const box=$('#catalog-results'),focus=captureFocusState(box);box.innerHTML=catalogResults(filterState());refreshQuickAddConfirmations(box);restoreFocusState(focus,box);}
 // INTERACTION STATE END
 function updatePhotoDisplayScale() {
@@ -450,6 +495,8 @@ const viewerResizeObserver = typeof ResizeObserver === 'function'
  : null;
 updatePhotoDisplayScale();
 window.addEventListener('resize', updatePhotoDisplayScale);
+window.addEventListener('resize',queueArrivalRailUpdate,{passive:true});
+if(page==='index.html')setupArrivalRail();
 document.addEventListener('load', event => {
  const image = event.target;
  if (image.naturalWidth && image.matches('.photo-dialog-stage > img')) {
@@ -512,7 +559,24 @@ function navigateFilters(form){const next={...filterState(),page:1};for(const [k
 function checkoutMessage(message){const el=$('#checkout-message');if(el){el.textContent=message;el.focus();}else toast(message);}
 async function checkout(){if(Boolean(window.KIGBStudioState?.read?.().active)!==studioActive){location.reload();return;}if(studioActive){mergeCartCatalog({applyPrices:true});renderCart({save:false});const summary=window.KIGBCommerce.cartSummary(cartLines);if(summary.hasUnavailable||!summary.priceComplete){checkoutMessage('Your practice inventory changed. Review the bag before continuing.');return;}location.href='practice-checkout.html';return;}const button=$('[data-checkout]');if(!button||button.disabled)return;button.disabled=true;button.textContent='Checking your pieces…';checkoutMessage('Checking current prices, stock, and quantities with the store.');try{const result=await window.KIGBCommerce.createCheckout(cartLines);cartLines=result.lines;persistCart();window.KIGBCheckoutRecovery?.save(result.checkoutUrl,result.lines);renderCart({save:false});const b=$('[data-checkout]');if(b){b.disabled=true;b.textContent='Opening secure checkout…';}checkoutMessage('Your pieces are ready. If checkout does not open, use the secure checkout link below.');try{location.assign(result.checkoutUrl);}catch{checkoutMessage('Shopify prepared your checkout, but this browser did not open it. Use “Open secure Shopify checkout” below.');}}catch(error){if(error.details?.currentLines){cartLines=error.details.currentLines;renderCart();}const details=[...(error.details?.issues||[]),...(error.details?.userErrors||[]),...(error.details?.warnings||[])].map(x=>x.message).filter(Boolean);checkoutMessage([error.message,...details].join(' '));const b=$('[data-checkout]');if(b){b.disabled=window.KIGBCommerce.cartSummary(cartLines).hasUnavailable;b.innerHTML='Review & retry checkout '+icon('arrow');}}}
 document.addEventListener('click',e=>{if(e.target.closest('[data-dismiss-copy]')){e.stopImmediatePropagation();dismissCopyFallback();}});
-document.addEventListener('click',e=>{const t=e.target.closest('button,a');if(!t)return;if(t.hasAttribute('data-menu')){const open=t.getAttribute('aria-expanded')==='true';t.setAttribute('aria-expanded',!open);t.setAttribute('aria-label',open?'Open menu':'Close menu');$('#main-nav').classList.toggle('open',!open);}if(t.hasAttribute('data-close'))t.closest('dialog').close();if(t.hasAttribute('data-open-filters'))$('#filter-dialog').showModal();if(t.hasAttribute('data-product')){e.preventDefault();const p=PRODUCTS.find(p=>p.handle===t.dataset.product);if(p)location.href=new URL(productHref(p),document.baseURI).href;}if(t.hasAttribute('data-save')){const h=t.dataset.save;saved.has(h)?saved.delete(h):saved.add(h);try{localStorage.setItem(favoritesStorageKey,JSON.stringify([...saved]));}catch{storageWorks=false;}updateFavorites();toast(saved.has(h)?(storageWorks?'Saved to your shortlist.':'Saved for this visit. Browser storage is unavailable.'):'Removed from your shortlist.');}if(t.hasAttribute('data-photo'))selectProductPhoto(Number(t.dataset.photo));if(t.hasAttribute('data-zoom'))$('#photo-dialog').showModal();if(t.hasAttribute('data-share-list'))shareShortlist(t);else if(t.hasAttribute('data-share-piece'))copyLink(new URL(productHref(PRODUCTS.find(p=>p.handle===t.dataset.sharePiece)),document.baseURI).href);if(t.hasAttribute('data-copy-inquiry'))copyLink(shortlistInquiry(shortlistItems()),'Inquiry copied. Paste it into your email app.');if(t.hasAttribute('data-dismiss-copy'))t.closest('.copy-fallback').remove();if(t.hasAttribute('data-remove')||t.hasAttribute('data-quantity')){const id=t.dataset.remove||t.dataset.quantity,line=cartLines.find(l=>l.variantId===id);if(line){try{cartLines=window.KIGBCommerce.updateLine(cartLines,id,t.hasAttribute('data-remove')?0:Math.min(250,line.quantity+Number(t.dataset.delta)));renderCart();}catch(error){toast(error.message);}}}if(t.hasAttribute('data-quick-add')){const p=PRODUCTS.find(p=>p.handle===t.dataset.quickAdd),v=p?.variants.find(v=>v.available);if(p&&v){try{cartLines=window.KIGBCommerce.addLine(cartLines,{variantId:v.id,quantity:1,productHandle:p.handle,productTitle:p.title,variantTitle:v.title==='Default Title'?'':v.title,priceCents:v.priceCents,compareAtPriceCents:v.compareAtPriceCents,imageUrl:p.image,onlineStoreUrl:p.productUrl,available:v.available,currencyCode:'USD'});persistCart();showQuickAddConfirmation(t);toast('Added to your bag. Open the bag to review or checkout.');}catch(error){toast(error.message);}}}if(t.hasAttribute('data-checkout'))checkout();});
+document.addEventListener('click',event=>{
+ const control=event.target.closest?.('[data-arrival-step]');
+ if(!control||control.disabled)return;
+ moveArrivalRail(Number(control.dataset.arrivalStep));
+});
+document.addEventListener('keydown',event=>{
+ const track=event.target.closest?.('#arrival-track');
+ if(!track||event.target!==track||event.ctrlKey||event.metaKey||event.altKey)return;
+ const direction={ArrowLeft:-1,PageUp:-1,ArrowRight:1,PageDown:1}[event.key];
+ let target;
+ if(direction)target=arrivalRailTarget(track,direction);
+ else if(event.key==='Home')target=0;
+ else if(event.key==='End')target=Math.max(0,track.scrollWidth-track.clientWidth);
+ else return;
+ event.preventDefault();
+ track.scrollTo({left:target,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+});
+document.addEventListener('click',e=>{const t=e.target.closest('button,a');if(!t)return;if(t.hasAttribute('data-menu')){setNavigationOpen(t.getAttribute('aria-expanded')!=='true');}if(t.hasAttribute('data-close'))t.closest('dialog').close();if(t.hasAttribute('data-open-filters'))$('#filter-dialog').showModal();if(t.hasAttribute('data-product')){e.preventDefault();const p=PRODUCTS.find(p=>p.handle===t.dataset.product);if(p)location.href=new URL(productHref(p),document.baseURI).href;}if(t.hasAttribute('data-save')){const h=t.dataset.save;saved.has(h)?saved.delete(h):saved.add(h);try{localStorage.setItem(favoritesStorageKey,JSON.stringify([...saved]));}catch{storageWorks=false;}updateFavorites();toast(saved.has(h)?(storageWorks?'Saved to your shortlist.':'Saved for this visit. Browser storage is unavailable.'):'Removed from your shortlist.');}if(t.hasAttribute('data-photo'))selectProductPhoto(Number(t.dataset.photo));if(t.hasAttribute('data-zoom'))$('#photo-dialog').showModal();if(t.hasAttribute('data-share-list'))shareShortlist(t);else if(t.hasAttribute('data-share-piece'))copyLink(new URL(productHref(PRODUCTS.find(p=>p.handle===t.dataset.sharePiece)),document.baseURI).href);if(t.hasAttribute('data-copy-inquiry'))copyLink(shortlistInquiry(shortlistItems()),'Inquiry copied. Paste it into your email app.');if(t.hasAttribute('data-dismiss-copy'))t.closest('.copy-fallback').remove();if(t.hasAttribute('data-remove')||t.hasAttribute('data-quantity')){const id=t.dataset.remove||t.dataset.quantity,line=cartLines.find(l=>l.variantId===id);if(line){try{cartLines=window.KIGBCommerce.updateLine(cartLines,id,t.hasAttribute('data-remove')?0:Math.min(250,line.quantity+Number(t.dataset.delta)));renderCart();}catch(error){toast(error.message);}}}if(t.hasAttribute('data-quick-add')){const p=PRODUCTS.find(p=>p.handle===t.dataset.quickAdd),v=p?.variants.find(v=>v.available);if(p&&v){try{cartLines=window.KIGBCommerce.addLine(cartLines,{variantId:v.id,quantity:1,productHandle:p.handle,productTitle:p.title,variantTitle:v.title==='Default Title'?'':v.title,priceCents:v.priceCents,compareAtPriceCents:v.compareAtPriceCents,imageUrl:p.image,onlineStoreUrl:p.productUrl,available:v.available,currencyCode:'USD'});persistCart();showQuickAddConfirmation(t);toast('Added to your bag. Open the bag to review or checkout.');}catch(error){toast(error.message);}}}if(t.hasAttribute('data-checkout'))checkout();});
 document.addEventListener('submit',e=>{if(['desktop-filters','mobile-filters','catalog-search-form'].includes(e.target.id)){e.preventDefault();navigateFilters(e.target);}if(e.target.id==='add-to-cart'){e.preventDefault();const p=PRODUCTS.find(p=>p.handle===e.target.dataset.handle),f=new FormData(e.target),v=p.variants.find(v=>v.id===f.get('variant'));if(!v?.available){toast('This option is no longer available.');return;}try{cartLines=window.KIGBCommerce.addLine(cartLines,{variantId:String(v.id),quantity:Number(f.get('quantity')),productHandle:p.handle,productTitle:p.title,variantTitle:v.title==='Default Title'?'':v.title,priceCents:v.priceCents,compareAtPriceCents:v.compareAtPriceCents,imageUrl:p.image,onlineStoreUrl:p.productUrl,available:v.available,currencyCode:'USD'});persistCart();$('#add-confirmation').hidden=false;$('#add-confirmation').innerHTML=`Added to your bag. <a href="cart.html">Review your bag & checkout →</a>`;toast(storageWorks?'Added to your shopping bag.':'Added for this visit. Browser storage is unavailable.');}catch(error){toast(error.message);}}});
 document.addEventListener('click',event=>{
  const open=event.target.closest?.('[data-photo-open]');
@@ -569,7 +633,28 @@ document.addEventListener('keydown', event => {
  }
 });
 document.addEventListener('change',e=>{if(e.target.id==='product-variant')updateVariant();if(e.target.id==='catalog-sort')navigateFilters($('#catalog-search-form'));if(e.target.hasAttribute('data-cart-quantity')){try{cartLines=window.KIGBCommerce.updateLine(cartLines,e.target.dataset.cartQuantity,e.target.value);renderCart();}catch(error){toast(error.message);renderCart();}}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#main-nav')?.classList.contains('open')){const b=$('[data-menu]');$('#main-nav').classList.remove('open');b.setAttribute('aria-expanded','false');b.setAttribute('aria-label','Open menu');b.focus();}});
+function setNavigationOpen(open) {
+ const menu = $('#main-nav'), trigger = $('[data-menu]');
+ if (!menu || !trigger) return;
+ menu.classList.toggle('open', open);
+ trigger.setAttribute('aria-expanded', String(open));
+ trigger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+ if (open) menu.focus({preventScroll:true});
+}
+document.addEventListener('keydown', event => {
+ if (event.key === 'Escape' && $('#main-nav.open')) {
+  setNavigationOpen(false);
+  $('[data-menu]').focus();
+ }
+});
+function closeNavigationOutside(event) {
+ if ($('#main-nav.open') && !event.target.closest?.('#main-nav, [data-menu]')) setNavigationOpen(false);
+}
+document.addEventListener('pointerdown', closeNavigationOutside);
+document.addEventListener('focusin', closeNavigationOutside);
+window.matchMedia('(min-width: 1001px)').addEventListener('change', event => {
+ if (event.matches && $('#main-nav.open')) setNavigationOpen(false);
+});
 document.addEventListener('click', event => {
  const link = event.target.closest?.('[data-archive-photo]');
  if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
