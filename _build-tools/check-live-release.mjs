@@ -32,6 +32,9 @@ function sha256(bytes) {
   return createHash('sha256').update(bytes).digest('hex');
 }
 
+// Pages can briefly serve the previous inventory after a successful deployment.
+class InventoryReleaseMismatch extends Error {}
+
 function sleep(milliseconds) {
   return new Promise(resolve => setTimeout(resolve, milliseconds));
 }
@@ -109,7 +112,7 @@ async function runChecks(options) {
   const inventoryResponse = await fetchBytes(inventoryUrl.href, { accept: 'application/json' });
   const inventoryHash = sha256(inventoryResponse.bytes);
   if (options.expectedInventorySha256 && inventoryHash !== options.expectedInventorySha256.toLowerCase()) {
-    throw new Error(`Published inventory hash ${inventoryHash} does not match deployed artifact ${options.expectedInventorySha256.toLowerCase()}.`);
+    throw new InventoryReleaseMismatch(`Published inventory hash ${inventoryHash} does not match deployed artifact ${options.expectedInventorySha256.toLowerCase()}.`);
   }
   let inventory;
   try { inventory = JSON.parse(inventoryResponse.bytes.toString('utf8')); }
@@ -271,7 +274,11 @@ async function main() {
     } catch (error) {
       lastError = error;
       process.stderr.write(`Live release check attempt ${attempt}/${options.attempts} failed: ${error.message}\n`);
-      if (attempt < options.attempts) await sleep(5000);
+      if (attempt < options.attempts) {
+        const delayMs = error instanceof InventoryReleaseMismatch ? Math.min(attempt * 15_000, 60_000) : 5_000;
+        console.error(`Retrying in ${delayMs / 1000}s.`);
+        await sleep(delayMs);
+      }
     }
   }
   throw lastError;
