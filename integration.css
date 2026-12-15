@@ -2147,6 +2147,33 @@ body .product .save[aria-pressed=true], body .product .save:hover { color: var(-
   .catalog-page .results-line > a { white-space: nowrap; }
 }
 
+/* WebKit's native menu can ignore minimum heights. Keep the native
+   picker and use a drawn chevron on the closed field. */
+@media (forced-colors: none) {
+  :is(.catalog-page .filter-group, :where(#mobile-filters), .product-page .product-purchase, .info-page .form-box) select:not([multiple]) {
+    -webkit-appearance: none;
+    appearance: none;
+    padding-right: 30px;
+    background-image: linear-gradient(45deg, transparent 49%, var(--frame) 50% 70%, transparent 71%),
+                      linear-gradient(-45deg, transparent 49%, var(--frame) 50% 70%, transparent 71%);
+    background-position: right 15px center, right 10px center;
+    background-repeat: no-repeat;
+    background-size: 5px 6px;
+    min-height: 44px;
+    border: 1px solid var(--frame);
+    border-radius: 4px;
+    font-size: 1rem;
+  }
+}
+@media (max-width:820px) {
+  .catalog-page .catalog-toolbar .filter-toggle { min-height:44px; }
+  .catalog-page .catalog-toolbar { grid-template-columns: minmax(100px,1fr) minmax(176px,1fr); }
+}
+@media (max-width:360px) {
+  .catalog-page .catalog-search-line .search-wrap { gap: 6px; padding-inline: 9px; }
+  #catalog-search::placeholder { font-size: .875rem; }
+}
+
 /* Shopping bag and comparison views */
 main:is(.shortlist-page,.cart-page) { padding-block: 18px 30px; }
 :is(.shortlist-page,.cart-page) .page-title { padding-block: 0 18px; }
