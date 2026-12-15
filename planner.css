@@ -133,3 +133,38 @@
   .planner-unit{gap:8px}
   .planner-unit button{padding-inline:8px}
 }
+
+/* Keep the paper plan separate from the interactive form. */
+@media screen {
+  .planner-page :is(.planner-hero,.planner-measurements,.planner-selection) {
+    border-bottom: var(--trim) solid var(--frame);
+    box-shadow: var(--rule-above);
+  }
+  .planner-page :is(.planner-hero-note > div,.planner-form,.planner-pickup-card) {
+    border: var(--keyline) solid var(--frame);
+    border-top-width: var(--border-width);
+    border-radius: 7px;
+  }
+  .planner-page .planner-form { background: var(--mount); }
+  .planner-form .planner-unit { border-bottom: 0; }
+  .planner-form fieldset {
+    margin: 0;
+    padding: 10px 0 16px;
+    border: 0;
+    border-top: var(--keyline) solid var(--frame);
+  }
+  .planner-form fieldset legend {
+    padding-right: 10px;
+    color: var(--frame);
+    font: 700 .83rem/1.4 Grotesk,Arial,sans-serif;
+    letter-spacing: .07em;
+  }
+  .planner-form .planner-notes { margin-top: 0; }
+  .planner-form .planner-notes span { color: var(--frame); font-weight: 700; }
+  .planner-page :is(.planner-piece,.planner-empty) { border: var(--keyline) solid var(--frame); border-top:0; }
+  .planner-page .planner-selection-heading { border-bottom: var(--trim) solid var(--frame); }
+}
+@media screen {
+  .planner-page .planner-hero-note { background: transparent; border-color: var(--frame); }
+  .planner-form .planner-notes > span { font: 700 .83rem/1.4 Grotesk,Arial,sans-serif; letter-spacing: .07em; }
+}

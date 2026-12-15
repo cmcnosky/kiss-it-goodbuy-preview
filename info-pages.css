@@ -624,3 +624,77 @@
     padding-block: 28px 34px;
   }
 }
+
+/* Use the same section rules and caption mounts as the storefront. */
+.info-page :is(.story-opener,.story-history,.consignor-access) {
+  border-bottom: var(--trim) solid var(--frame);
+  box-shadow: var(--rule-above);
+}
+.info-page--story :is(.gallery-values,.story-end) { border-bottom: 0; }
+.info-page--story :is(.archive-section,.story-end) {
+  border-top: var(--trim) solid var(--frame);
+  box-shadow: var(--rule-below);
+}
+.info-page--story .gallery-values > div:last-child { padding-right:0; }
+@media (min-width:641px) {
+  .info-page--story .gallery-values > div + div { border-left: var(--keyline) solid var(--frame); }
+}
+@media (max-width:640px) {
+  .info-page--story .gallery-values > div + div {
+    border-top: var(--keyline) solid var(--frame);
+    padding: 18px 0 0;
+    margin-top: 18px;
+  }
+}
+.info-page--story .story-opener > .archive-photo-link {
+  outline: var(--keyline) solid var(--frame);
+  box-shadow: 0 0 0 2px var(--cream);
+}
+.info-page--story .archive-grid figure {
+  background: var(--mount);
+  border-radius: 7px;
+  border: var(--keyline) solid var(--frame);
+}
+.info-page--story .archive-grid figure .archive-photo-link {
+  outline: 0;
+  border-radius: 5px 5px 0 0;
+  border-bottom: var(--keyline) solid var(--frame);
+}
+.info-page--story .archive-grid figure figcaption { padding: 12px 14px 16px; max-width: none; }
+.info-page :is(.location-placard,.form-box,.consignment-at-a-glance,.visit-pickup-note) {
+  border: var(--keyline) solid var(--frame);
+  border-top-width: var(--border-width);
+  border-radius: 7px;
+}
+.info-page .form-box { background: var(--mount); }
+.info-page .photo-checklist { border-inline-start: var(--border-width) solid var(--frame); }
+.info-page .consignment-at-a-glance > div + div { border-color: var(--frame); }
+.info-page .consignment-workflow { padding-bottom: clamp(22px,2.5vw,36px); }
+.info-page .consignment-terms { border-top: var(--keyline) solid var(--frame); }
+.info-page .faq { border-top: var(--trim) solid var(--frame); }
+.info-page .faq details { border-bottom: var(--keyline) solid var(--rule); }
+.info-page .faq details[open] { background: var(--mount); }
+.info-page .faq details[open] summary { color: var(--frame); }
+.info-page .social-band { border-block: var(--keyline) solid var(--frame); }
+.info-page .social-band + .social-band { border-top: 0; margin-top: 0; }
+.info-page--story .archive-grid { align-items: stretch; }
+.info-page--story .archive-grid figure { align-self: stretch; }
+.info-page--story .archive-grid figure figcaption small { color: var(--frame); }
+.info-page--visit .location-placard { min-width:0; grid-template-columns:minmax(0,1fr); }
+.info-page--visit .visit-grid > div { min-width:0; }
+@media (min-width:641px) and (max-width:820px) {
+  .info-page--visit .location-placard { padding: 19px; }
+  .info-page--visit .location-placard strong { font-size: clamp(36px,6.3vw,50px); }
+}
+@media (max-width:820px) {
+  .info-page--visit .visit-pickup-note .button { margin-top: 14px; }
+}
+@media (max-width:640px) {
+  .info-page--story .archive-grid figure figcaption { padding: 10px; }
+  .info-page--story .archive-grid figure:nth-child(3) { gap: 0; }
+  .info-page--story .archive-grid figure:nth-child(3) .archive-photo-link {
+    border-bottom:0;
+    border-right:var(--keyline) solid var(--frame);
+    border-radius: 5px 0 0 5px;
+  }
+}

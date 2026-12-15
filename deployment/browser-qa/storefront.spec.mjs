@@ -1855,3 +1855,36 @@ test('phone product action adds the displayed item once and opens the same bag',
   await expect(page.locator('.cart-line')).toHaveCount(1);
   await expect(page.locator('.cart-line').first().locator('a').first()).toHaveAttribute('href', 'products/' + item.handle + '/');
 });
+
+test('shop shortcuts stay in view and each row lines up titles, prices, and actions', async ({page}) => {
+  await page.goto('/collection.html');
+  await expect(page.locator('#products article.product').first()).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [320, 390, 768, 1024, 1440]) {
+    await page.setViewportSize({width, height: 900});
+    const issues = await page.evaluate(() => {
+      const problems = [];
+      const nav = document.querySelector('.catalog-quick-browse .collection-chips');
+      if (!nav?.clientWidth || nav.scrollWidth > nav.clientWidth + 1) problems.push('shortcut row clipped');
+      const rows = new Map();
+      for (const card of document.querySelectorAll('#products article.product')) {
+        const bounds = card.getBoundingClientRect();
+        const row = Math.round(bounds.top);
+        if (!rows.has(row)) rows.set(row, {});
+        const reference = rows.get(row);
+        for (const selector of ['.product-title', '.card-bottom', '.card-add']) {
+          const element = card.querySelector(selector);
+          if (!element) continue;
+          const box = element.getBoundingClientRect();
+          reference[selector] ??= box.top;
+          if (Math.abs(reference[selector] - box.top) > 1) problems.push([row, selector, 'misaligned']);
+          if (box.left < bounds.left - 1 || box.right > bounds.right + 1 || box.bottom > bounds.bottom + 1) {
+            problems.push([row, selector, 'outside frame']);
+          }
+        }
+      }
+      return problems;
+    });
+    expect(issues, 'Catalog at ' + width + 'px').toEqual([]);
+  }
+});
