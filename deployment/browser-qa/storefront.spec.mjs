@@ -515,7 +515,13 @@ test('one photo file follows a shopper from the shelf through the viewer, shortl
   await page.goto('/collection.html', { waitUntil: 'load' });
   const catalogPhoto = page.locator('.product-photo img[data-photo-original]').first();
   const card = await displayedPhoto(catalogPhoto);
-  await catalogPhoto.click();
+  // The interactive listing replaces the static image during startup. Check
+  // the destination and wait for that page to load before inspecting it.
+  const listing = await catalogPhoto.evaluate(image => image.closest('a').href);
+  await Promise.all([
+    page.waitForURL(listing, { waitUntil: 'load' }),
+    catalogPhoto.click()
+  ]);
   expect(await displayedPhoto(page.locator('#main-product-image'))).toEqual(card);
 
   await page.goto(`/shortlist.html?items=${encodeURIComponent(product.itemNumber)}`, { waitUntil: 'load' });
