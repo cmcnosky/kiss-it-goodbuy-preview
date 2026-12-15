@@ -118,7 +118,7 @@ body{background:var(--paper)}
 ::selection{background:var(--ochre);color:var(--ink)}
 :focus-visible{outline:3px solid var(--cream);outline-offset:2px;box-shadow:0 0 0 6px var(--ink)}
 .utility{background:var(--coral);color:var(--ink);padding-block:5px}
-.site-header{background:var(--cream);border-bottom-color:var(--coral)}
+.site-header{background:var(--celadon);border-bottom-color:var(--coral)}
 .site-header .header-inner{min-height:89px;padding-block:10px}
 .site-header .wordmark>img{width:76px}
 .brand-name{font:700 25px/1.1 Georgia,'Times New Roman',serif;letter-spacing:-.045em;color:var(--ink)}
