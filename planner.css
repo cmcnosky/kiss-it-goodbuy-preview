@@ -31,3 +31,105 @@
 .planner-piece-actions{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
 .planner-bag-action{min-width:190px;justify-content:center}
 @media screen and (max-width:640px){.planner-piece-actions{display:grid;gap:12px}.planner-bag-action{width:100%;min-width:0}}
+
+/* Compact working layout and unmistakable actions. */
+@media screen{
+  .planner-hero{
+    min-height:0;
+    grid-template-columns:minmax(0,1.16fr) minmax(330px,.84fr);
+  }
+  .planner-hero-copy{padding-block:clamp(32px,4.5vw,58px)}
+  .planner-hero h1{margin:13px 0 19px}
+  .planner-hero-note{padding:clamp(20px,2.5vw,30px)}
+  .planner-hero-note div{padding:clamp(20px,2.4vw,29px)}
+  .planner-hero-note strong{margin:9px 0 12px}
+  .planner-measurements,.planner-selection,.planner-pickup{padding-block:clamp(34px,4vw,52px)}
+  .planner-measurements{
+    grid-template-columns:minmax(245px,.72fr) minmax(500px,1.28fr);
+    gap:clamp(30px,5vw,72px);
+  }
+  .planner-section-heading h2{margin:10px 0 15px}
+  .planner-form{padding:clamp(22px,2.5vw,32px)}
+  .planner-unit{padding-bottom:15px}
+  .planner-form fieldset{padding-top:18px}
+  .planner-field-grid{gap:12px 16px}
+  .planner-field span{margin:7px 0 5px}
+  .planner-field input,.planner-notes textarea{min-height:45px}
+  .planner-notes{margin-top:19px}
+  .planner-notes textarea{min-height:102px;margin-top:7px}
+  .planner-form-status{margin-top:11px}
+  .planner-form-status .text-link{
+    display:inline-flex;
+    align-items:center;
+    min-height:40px;
+    padding:5px 8px;
+    border:1px solid var(--frame);
+    font-size:12px;
+    font-weight:700;
+    text-decoration:underline;
+    text-underline-offset:3px;
+  }
+  .planner-confirmed{margin-top:12px}
+  .planner-selection-heading{padding-bottom:20px}
+  .planner-piece{gap:clamp(22px,3.5vw,52px);padding:24px}
+  .planner-piece-copy h2{margin:7px 0 14px}
+  .planner-review{margin-top:12px;padding:12px}
+  .planner-piece-links{margin-top:12px}
+  .planner-piece-links a,.planner-link{
+    min-height:42px;
+    padding:8px 12px;
+    border:1px solid var(--frame);
+    font-weight:700;
+    text-decoration:underline;
+    text-underline-offset:3px;
+  }
+  .planner-empty{grid-template-columns:72px 1fr;gap:22px;padding:30px}
+  .planner-empty>span{font-size:58px}
+  .planner-empty h2{font-size:36px}
+  .planner-empty p{margin:8px 0 15px}
+  .planner-pickup{gap:clamp(30px,5vw,72px)}
+  .planner-pickup h2{margin:9px 0 15px}
+  .planner-pickup-card{padding:27px;gap:5px}
+  .planner-pickup-card>div{margin-top:12px}
+  .planner-pickup-card>a{
+    display:inline-flex;
+    align-items:center;
+    width:max-content;
+    min-height:40px;
+    padding:4px 0;
+    font-weight:700;
+  }
+}
+@media screen and (max-width:850px){
+  .planner-hero{grid-template-columns:1fr}
+  .planner-hero-copy{padding-block:32px}
+  .planner-hero-note{padding:18px var(--space)}
+  .planner-hero-note div{padding:18px 20px}
+  .planner-measurements,.planner-pickup{grid-template-columns:1fr}
+}
+@media screen and (max-width:640px){
+  .planner-hero-copy{padding-block:25px}
+  .planner-hero h1{font-size:48px;margin:10px 0 14px}
+  .planner-hero-note strong{font-size:25px}
+  .planner-measurements,.planner-selection,.planner-pickup{padding-block:30px}
+  .planner-section-heading h2{font-size:36px}
+  .planner-pickup h2{font-size:37px;line-height:1.02}
+  .planner-field-grid{gap:10px 14px}
+  .planner-form{padding:17px}
+  .planner-form fieldset{padding-top:14px}
+  .planner-unit{display:flex}
+  .planner-unit>div{margin-top:0}
+  .planner-unit button{min-height:40px;padding-inline:10px}
+  .planner-notes{margin-top:15px}
+  .planner-piece{padding:16px}
+  .planner-empty{grid-template-columns:52px 1fr;gap:12px;padding:20px}
+  .planner-empty>span{font-size:43px}
+  .planner-empty h2{font-size:29px}
+  .planner-pickup-card{padding:20px}
+  .planner-pickup-card>div{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .planner-pickup-card .button{margin:0}
+}
+@media screen and (max-width:365px){
+  .planner-unit{gap:8px}
+  .planner-unit button{padding-inline:8px}
+}

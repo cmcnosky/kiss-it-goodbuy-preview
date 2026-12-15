@@ -205,3 +205,398 @@
     transition: none;
   }
 }
+
+/* A tighter editorial rhythm keeps the useful parts within reach. */
+.info-page .text-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--frame);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+
+.info-page--story .story-opener {
+  gap: clamp(28px, 3.6vw, 52px);
+  padding-top: clamp(30px, 3.4vw, 46px);
+  padding-bottom: clamp(30px, 3.4vw, 46px);
+}
+
+.info-page--story .story-opener h1 {
+  margin-block: 13px 18px;
+}
+
+.info-page--story .story-history {
+  gap: clamp(32px, 4vw, 58px);
+  padding-block: clamp(34px, 3.4vw, 48px);
+}
+
+.info-page--story .story-history .text-link {
+  margin-top: 10px;
+}
+
+.info-page--story .gallery-values {
+  padding-block: clamp(25px, 2.6vw, 36px);
+}
+
+.info-page--story .gallery-values h3 {
+  margin-block: 8px 10px;
+}
+
+.info-page--story .gallery-values p {
+  line-height: 1.55;
+}
+
+.info-page--story .archive-section {
+  padding-block: clamp(34px, 3.6vw, 50px);
+}
+
+.info-page--story .archive-section .section-head {
+  margin-bottom: 22px;
+}
+
+.info-page--story .archive-grid {
+  gap: clamp(16px, 2vw, 28px);
+}
+
+.info-page--story .archive-grid figure:nth-child(n) {
+  margin-top: 0;
+}
+
+.info-page--story .archive-grid figcaption {
+  padding-top: 11px;
+}
+
+.info-page--story .story-end {
+  padding-block: clamp(30px, 3vw, 42px);
+}
+
+.info-page--visit .visit-primary {
+  padding-bottom: clamp(26px, 3vw, 42px);
+}
+
+.info-page--visit .visit-grid {
+  gap: clamp(28px, 4vw, 52px);
+  padding-top: 20px;
+  padding-bottom: 30px;
+}
+
+.info-page--visit .visit-grid h1 {
+  margin-block: 10px 16px;
+}
+
+.info-page--visit .visit-grid > div > p:not(.eyebrow) {
+  margin-block: 10px;
+}
+
+.info-page--visit .visit-grid .hours {
+  margin-block: 14px;
+}
+
+.info-page--visit .location-placard {
+  gap: 12px;
+  padding: clamp(24px, 3vw, 34px);
+}
+
+.info-page--visit .location-placard strong {
+  font-size: clamp(50px, 5vw, 72px);
+}
+
+.info-page--visit .location-placard a {
+  min-height: 44px;
+  padding-top: 11px;
+}
+
+.info-page--visit .visit-pickup-note {
+  padding: 22px clamp(22px, 3vw, 34px);
+}
+
+.info-page--visit .visit-faq-section {
+  gap: clamp(34px, 4vw, 58px);
+  padding-top: clamp(32px, 3.5vw, 48px);
+  padding-bottom: clamp(32px, 3.5vw, 48px);
+}
+
+.info-page--visit .visit-faq-section > div:first-child > p:not(.eyebrow) {
+  line-height: 1.55;
+}
+
+.info-page--visit .faq summary,
+.info-page--consign .faq summary {
+  padding-block: 15px;
+}
+
+.info-page--visit > .social-band {
+  padding-block: 18px;
+}
+
+.info-page--consign .page-title {
+  padding-block: 34px 26px;
+}
+
+.info-page--consign .page-title h1 {
+  margin-block: 10px 18px;
+}
+
+.info-page--consign .consign-start {
+  margin-top: 18px;
+}
+
+.info-page--consign .consign-start .text-link {
+  min-height: 48px;
+  padding: 10px 17px;
+  border: 2px solid var(--frame);
+  background: var(--cream);
+  text-decoration: none;
+}
+
+.info-page--consign .consignment-at-a-glance {
+  margin-bottom: 18px;
+}
+
+.info-page--consign .consignment-at-a-glance > div {
+  padding-block: 17px;
+}
+
+.info-page--consign .consignor-access {
+  margin-block: 8px 20px;
+  padding-bottom: 13px;
+}
+
+.info-page--consign .consignor-access a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 42px;
+  padding: 8px 12px;
+  border: 2px solid var(--frame);
+  color: var(--frame);
+  background: var(--cream);
+}
+
+.info-page--consign .consignment-workflow {
+  gap: clamp(38px, 4vw, 58px);
+  padding-top: 12px;
+}
+
+.info-page--consign .consignment-workflow > div:first-child {
+  padding-top: 5px;
+}
+
+.info-page--consign .steps {
+  margin-block: 20px;
+}
+
+.info-page--consign .step {
+  gap: 17px;
+  padding-block: 16px;
+}
+
+.info-page--consign .step p {
+  margin-top: 7px;
+  line-height: 1.55;
+}
+
+.info-page--consign .form-box {
+  padding: clamp(22px, 2.6vw, 30px);
+}
+
+.info-page--consign .photo-checklist {
+  margin-block: 16px;
+  padding: 16px;
+}
+
+.info-page--consign .fields {
+  gap: 14px 16px;
+}
+
+.info-page--consign .field textarea {
+  min-height: 112px;
+}
+
+.info-page--consign .optional-fields {
+  margin-top: 15px;
+}
+
+.info-page--consign .form-note {
+  margin-block: 14px;
+}
+
+.info-page--consign .consignment-terms {
+  padding-top: clamp(30px, 3.4vw, 44px);
+  padding-bottom: clamp(34px, 3.8vw, 50px);
+}
+
+.info-page--consign .consignment-terms .section-head {
+  margin-bottom: 22px;
+}
+
+@media (hover: hover) {
+  .info-page .text-link:hover,
+  .info-page--consign .consignor-access a:hover {
+    color: var(--ink);
+  }
+
+  .info-page--consign .consign-start .text-link:hover,
+  .info-page--consign .consignor-access a:hover {
+    background: var(--ochre);
+  }
+}
+
+@media (max-width: 640px) {
+  .info-page--story .story-opener {
+    gap: 18px;
+    padding-top: 24px;
+    padding-bottom: 24px;
+  }
+
+  .info-page--story .story-history {
+    gap: 15px;
+    padding-block: 26px;
+  }
+
+  .info-page--story .gallery-values {
+    gap: 0;
+    padding-block: 20px;
+  }
+
+  .info-page--story .gallery-values > div {
+    padding-block: 17px;
+  }
+
+  .info-page--story .archive-section {
+    padding-block: 27px;
+  }
+
+  .info-page--story .archive-section .section-head {
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+
+  .info-page--story .archive-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px 14px;
+  }
+
+  .info-page--story .archive-grid img {
+    aspect-ratio: 1;
+    max-height: none;
+  }
+
+  .info-page--story .archive-grid figcaption {
+    padding-top: 9px;
+    font-size: 12px;
+    line-height: 1.45;
+  }
+
+  .info-page--story .archive-grid figure:nth-child(3) {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 14px;
+  }
+
+  .info-page--story .story-end {
+    padding-block: 25px;
+  }
+
+  .info-page--story .story-end > div:last-child {
+    margin-top: 17px;
+  }
+
+  .info-page--visit .visit-breadcrumb {
+    padding-top: 17px;
+  }
+
+  .info-page--visit .visit-primary {
+    padding-bottom: 24px;
+  }
+
+  .info-page--visit .visit-grid {
+    gap: 17px;
+    padding-top: 10px;
+    padding-bottom: 22px;
+  }
+
+  .info-page--visit .location-placard {
+    gap: 9px;
+    padding: 18px;
+  }
+
+  .info-page--visit .location-placard strong {
+    font-size: clamp(46px, 15vw, 62px);
+  }
+
+  .info-page--visit .visit-pickup-note {
+    padding: 19px 17px;
+  }
+
+  .info-page--visit .visit-faq-section {
+    gap: 22px;
+    padding-block: 29px;
+  }
+
+  .info-page--visit > .social-band {
+    padding-block: 15px;
+  }
+
+  .info-page--consign .page-title {
+    padding-block: 25px 22px;
+  }
+
+  .info-page--consign .consign-start {
+    align-items: stretch;
+    gap: 9px;
+    margin-top: 16px;
+  }
+
+  .info-page--consign .consign-start > * {
+    justify-content: center;
+    text-align: center;
+  }
+
+  .info-page--consign .consignment-at-a-glance > div {
+    padding-block: 14px;
+  }
+
+  .info-page--consign .consignor-access {
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+  }
+
+  .info-page--consign .consignor-access > a {
+    width: fit-content;
+    margin-top: 9px;
+  }
+
+  .info-page--consign .consignment-workflow {
+    gap: 24px;
+    padding-top: 10px;
+  }
+
+  .info-page--consign .step {
+    padding-block: 13px;
+  }
+
+  .info-page--consign .form-box {
+    padding: 20px 17px;
+  }
+
+  .info-page--consign .photo-checklist {
+    margin-block: 13px;
+  }
+
+  .info-page--consign .fields {
+    gap: 12px;
+  }
+
+  .info-page--consign .field textarea {
+    min-height: 116px;
+  }
+
+  .info-page--consign .consignment-terms {
+    padding-block: 28px 34px;
+  }
+}

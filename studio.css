@@ -1015,3 +1015,109 @@ html.studio-dialog-open body{overflow:hidden}
 @media(max-width:760px){.studio-top{padding-block:32px}.studio-title h1{font-size:47px}.studio-title>p:not(.eyebrow){font-size:16px}.studio-tabs button{font-size:12px}.studio-login{box-shadow:none}.studio-login-welcome{border-right:0;border-bottom:1px solid var(--line)}.studio-login-welcome h1{font-size:48px}.studio-login-card{padding:26px}.studio-login-card h2{font-size:32px}.studio-session{flex-wrap:wrap}.studio-session a{order:3;flex-basis:100%;justify-content:flex-start}}
 
 .studio-content-conflict{grid-column:1/-1;background:#fff2d1;border:1px solid var(--frame);border-top:5px solid var(--coral);padding:22px;margin-bottom:8px}.studio-content-conflict h3{font:400 26px/1.15 Georgia,serif;margin:0 0 8px}.studio-content-conflict>p{margin:0 0 16px}.studio-conflict-values{display:grid;grid-template-columns:1fr 1fr;gap:12px}.studio-conflict-values>div{background:var(--cream);padding:14px;min-width:0}.studio-conflict-values span{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:7px}.studio-conflict-values strong{display:block;overflow-wrap:anywhere;white-space:pre-wrap}.studio-conflict-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.studio-conflict-actions .button{margin:0}@media(max-width:640px){.studio-conflict-values{grid-template-columns:1fr}.studio-content-conflict{padding:18px}}
+
+/* Denser workspace with controls that read immediately as controls. */
+.owner-studio .text-link,.owner-studio a:not(.button){
+  font-weight:700;
+  text-decoration:underline;
+  text-decoration-thickness:1px;
+  text-underline-offset:4px;
+}
+.owner-studio .button{
+  border-width:1px;
+  border-bottom-width:var(--border-width);
+}
+.studio-top{padding-block:32px;gap:clamp(24px,4vw,58px)}
+.studio-title h1{margin:10px 0 14px}
+.studio-title>p:not(.eyebrow){line-height:1.55}
+.studio-actions{gap:8px}
+.studio-actions .button{min-height:49px}
+.studio-tabs button{min-height:56px;padding:10px 15px}
+.studio-panel{padding-top:32px;padding-bottom:52px}
+.studio-panel-heading{margin-bottom:25px}
+.studio-panel-heading h2{margin:8px 0 12px}
+.studio-panel-heading>p:not(.eyebrow){line-height:1.55}
+.studio-preset-grid{gap:11px;margin-bottom:28px}
+.studio-preset-grid button{padding:13px}
+.preset-swatches{min-height:43px}
+.studio-preset-grid strong{margin-top:8px}
+.studio-design-grid{gap:24px;margin-bottom:38px}
+.studio-card{padding:clamp(20px,2.4vw,30px)}
+.studio-colors,.studio-control-grid{gap:13px}
+.studio-field input:not([type=range]):not([type=file]),.studio-field select,
+.studio-save-version input,.studio-inventory-tools input,.studio-inventory-tools select,
+.studio-order-top select,.studio-activity-top select{min-height:46px}
+.studio-live-preview{min-height:420px;box-shadow:10px 10px 0 var(--preview-gold)}
+.studio-preview-copy{padding:clamp(25px,3vw,42px)}
+.studio-preview-copy h3{margin:14px 0}
+.studio-preview-button{margin-top:15px;border-width:1px;border-bottom-width:var(--preview-border,5px)}
+.studio-preview-products{gap:9px;padding:12px}
+.studio-login{
+  grid-template-columns:minmax(280px,.78fr) minmax(410px,1.22fr);
+  max-width:1020px;
+  margin:30px auto 48px;
+}
+.studio-login-welcome{display:flex;flex-direction:column;justify-content:center;padding:38px}
+.studio-login-welcome h1{margin:12px 0 17px}
+.studio-login-card{padding:34px 42px}
+.studio-login-card h2{margin:7px 0 18px}
+.studio-login-card form>label:not(.studio-show-password){margin-top:10px}
+.studio-login-card input:not([type=checkbox]){min-height:47px}
+.studio-login-card .button{min-height:50px;margin-top:17px}
+.studio-login-note{margin:15px 0 9px;line-height:1.5}
+.studio-session a,.studio-session button{min-height:42px;padding:4px 0}
+.studio-login-card>a.text-link{
+  display:inline-flex;
+  align-items:center;
+  min-height:44px;
+  padding:5px 0;
+}
+@media(max-width:1050px){
+  .studio-top{gap:25px}
+  .studio-preset-grid{margin-bottom:24px}
+}
+@media(max-width:760px){
+  .studio-top{padding-block:24px}
+  .studio-title h1{font-size:43px}
+  .studio-actions{gap:7px}
+  .studio-tabs button{min-height:51px;padding:8px 10px}
+  .studio-panel{padding-top:25px;padding-bottom:38px}
+  .studio-panel-heading{margin-bottom:20px}
+  .studio-panel-heading h2{font-size:38px}
+  .studio-preset-grid{gap:8px}
+  .studio-preset-grid button{padding:10px}
+  .preset-swatches{min-height:38px}
+  .studio-design-grid{gap:20px;margin-bottom:30px}
+  .studio-card{padding:18px}
+  .studio-colors{grid-template-columns:1fr 1fr;gap:12px 8px}
+  .studio-colors>label>div{grid-template-columns:42px minmax(0,1fr)}
+  .studio-colors input[type=color]{width:42px;height:44px}
+  .studio-colors input[type=text]{height:44px;padding:7px;font-size:10px}
+  .studio-control-grid{grid-template-columns:1fr 1fr;gap:14px 10px}
+  .studio-field select{font-size:14px;padding-inline:9px}
+  .studio-field input[type=range]{width:calc(100% - 42px)}
+  .studio-field output{width:38px;font-size:11px}
+  .studio-card-wide .studio-control-grid{grid-template-columns:1fr}
+  .studio-live-preview{min-height:0}
+  .studio-preview-copy{padding:22px}
+  .studio-preview-copy h3{font-size:39px;margin:10px 0}
+  .studio-preview-products{grid-template-columns:1.25fr .75fr}
+  .studio-preview-products figure:first-child{grid-column:auto;grid-row:1/-1}
+  .studio-preview-products figure:first-child img{aspect-ratio:auto}
+  .studio-preview-products figure:not(:first-child) img{aspect-ratio:1}
+  .studio-login{grid-template-columns:1fr;margin-block:18px 35px}
+  .studio-login-welcome{padding:21px 25px}
+  .studio-login-welcome h1{font-size:42px;margin:7px 0 11px}
+  .studio-login-welcome>p:not(.eyebrow){font-size:15px;line-height:1.45}
+  .studio-login-card{padding:22px 25px}
+  .studio-login-card h2{font-size:29px;margin:5px 0 12px}
+  .studio-login-card .button{margin-top:14px}
+  .studio-login-note{font-size:12px;margin-top:12px}
+}
+@media(max-width:420px){
+  .studio-preset-grid{grid-template-columns:1fr 1fr}
+  .studio-control-grid{grid-template-columns:1fr}
+  .studio-preview-products{grid-template-columns:1fr 1fr}
+  .studio-preview-products figure:first-child{grid-column:1/-1;grid-row:auto}
+  .studio-preview-products figure:first-child img{aspect-ratio:1.45!important}
+}
