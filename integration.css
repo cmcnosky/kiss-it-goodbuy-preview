@@ -1785,7 +1785,48 @@ body a.text-link, body button.text-link { border-bottom-color: transparent; font
   color: var(--cream); background: var(--ink); border-color: var(--ink);
 }
 body :is(.site-header, .gallery-home, .product-page, .catalog-page,.cart-page,.shortlist-page,.site-footer) :is(a,button,summary):active:not(:disabled) { opacity: .8; }
-.site-header .header-inner { padding-block: 4px; min-height: 0; gap: clamp(12px, 1.6vw, 24px); }
+/* The double rule follows the curves of the original sign. Reserve the
+   frame outside the artwork so the lettering keeps its existing size. */
+.site-header .wordmark, .site-footer .footer-home, .studio-site-header > a {
+  position: relative;
+  display: block;
+  padding: 9px 11px;
+  border: 5px solid var(--frame);
+  border-radius: 50% / 27%;
+  background: var(--cream);
+}
+.site-header .wordmark::after, .site-footer .footer-home::after, .studio-site-header > a::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border: 1px solid var(--frame);
+  border-radius: 50% / 26%;
+  pointer-events: none;
+}
+.site-header .wordmark {
+  box-sizing: content-box;
+  flex: 0 1 auto;
+  max-width: none;
+}
+.site-header .wordmark > img { display: block; }
+.site-header .header-actions { flex-shrink: 0; }
+.site-footer .footer-home { width: 100%; }
+@media (max-width: 1000px) {
+  .site-header .wordmark, .site-footer .footer-home, .studio-site-header > a {
+    padding: 7px 8px;
+    border-width: 4px;
+  }
+  .site-header .wordmark::after, .site-footer .footer-home::after, .studio-site-header > a::after {
+    inset: 2px;
+  }
+}
+@media (max-width: 430px) {
+  .site-header .header-inner { padding-inline: clamp(10px, 10vw - 24px, 19px); }
+}
+@media (max-width: 380px) {
+  .site-header .wordmark { padding: 6px; }
+}
+.site-header .header-inner { padding-block: 7px; min-height: 0; gap: clamp(12px, 1.6vw, 24px); }
 .site-header .header-actions { gap: 6px; }
 .site-header .header-actions :is(a.icon-button, .shortlist-link, .cart-link, .menu-button, .account-menu > summary) {
   border: 1px solid var(--frame);
@@ -1814,6 +1855,9 @@ body :is(.site-header, .gallery-home, .product-page, .catalog-page,.cart-page,.s
     text-decoration: none; border-radius: 4px; padding: 10px 15px;
   }
   .site-header .nav > a:first-of-type:hover { background: var(--ink); }
+}
+@media (min-width:1001px) and (max-width:1090px) {
+  .site-header .header-inner { padding-inline: 26px; }
 }
 @media (max-width:1000px) {
   .site-header .nav.open > a { text-decoration: underline; text-underline-offset: .22em; }
