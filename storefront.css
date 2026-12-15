@@ -34,7 +34,6 @@
   font-weight: 700;
 }
 
-.store-navigation a:first-child { padding-left: 0; }
 .store-navigation a[aria-current="page"] { color: var(--red); }
 
 .account-link,
