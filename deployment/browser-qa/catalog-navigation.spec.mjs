@@ -112,6 +112,9 @@ test.describe('touch gallery', () => {
     await page.goto('/products/' + encodeURIComponent(galleryProduct.handle) + '/');
 
     const mainPhoto = page.locator('button.main-product-image[data-multiple]');
+    const displayed = mainPhoto.locator('img');
+    await displayed.evaluate(img => img.decode());
+    const firstSrc = await displayed.evaluate(img => img.currentSrc);
     await mainPhoto.scrollIntoViewIfNeeded();
     await mainPhoto.evaluate(element => element.scrollIntoView({ block: 'center', behavior: 'instant' }));
     const box = await mainPhoto.boundingBox();
@@ -143,11 +146,15 @@ test.describe('touch gallery', () => {
       .toHaveText('Photo 2 of ' + galleryProduct.images.length);
     await expect(page.locator('#photo-dialog')).not.toBeVisible();
 
-    const currentBox = await mainPhoto.boundingBox();
-    await page.touchscreen.tap(
-      currentBox.x + currentBox.width / 2,
-      Math.max(20, Math.min(824, currentBox.y + currentBox.height / 2))
-    );
+    // Wait for the new picture itself to be ready. The status label is set
+    // synchronously, even while the browser is still loading that image.
+    await expect.poll(() => displayed.evaluate(img => img.currentSrc)).not.toBe(firstSrc);
+    await displayed.evaluate(img => img.decode());
+    const secondSrc = await displayed.evaluate(img => img.currentSrc);
+    await mainPhoto.tap();
     await expect(page.locator('#photo-dialog')).toBeVisible();
+    const enlarged = page.locator('#zoom-image');
+    await enlarged.evaluate(img => img.decode());
+    expect(await enlarged.evaluate(img => img.currentSrc)).toBe(secondSrc);
   });
 });
