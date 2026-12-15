@@ -35,7 +35,7 @@
   let unsubscribe=null;
   let mounted=false;
   let pendingConfirm=null;
-  const ui={tab:'design',search:'',message:'',messageKind:'status',inventoryPage:1,loginMessage:'',contentConflict:null,contentExpected:{}};
+  const ui={tab:'design',search:'',inventoryStatus:'all',openProduct:'',message:'',messageKind:'status',inventoryPage:1,loginMessage:'',contentConflict:null,contentExpected:{}};
 
   const escape=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
   const money=cents=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format((Number(cents)||0)/100);
@@ -236,7 +236,7 @@
 
   function productEditor(product,draft){
     const item=effectiveProduct(product,draft),overridden=Object.hasOwn(draft.products,product.handle);
-    return `<details class="studio-product" data-product-handle="${escape(product.handle)}">
+    return `<details class="studio-product" data-product-handle="${escape(product.handle)}" ${ui.openProduct===product.handle?'open':''}>
       <summary>${studioPhoto(item.photo || item.imageUrl)}<span><strong>${escape(item.title)}</strong><small>${escape(product.itemNumber||product.sourceProductType||'Gallery item')} · ${money(item.priceCents)}${overridden?' · Edited in Studio':''}</small></span><i class="${item.available?'available':'unavailable'}">${item.hidden?'Hidden':item.available?'Available':'Unavailable'}</i></summary>
       <form data-product-form="${escape(product.handle)}" class="studio-product-form">
         <label class="studio-field studio-field-full"><span>Display title</span><input name="title" value="${escape(item.title)}" maxlength="160" required></label>
@@ -254,14 +254,50 @@
     return `<article class="studio-custom-product">${studioPhoto(product.imageUrl)}<div><strong>${escape(product.title)}</strong><span>${money(product.priceCents)} · ${escape(product.category||'Studio piece')}</span></div><button class="text-link" type="button" data-delete-custom="${escape(product.handle)}">Remove</button></article>`;
   }
 
+  function inventorySearchText(value){
+    return String(value||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+  }
+
+  function inventoryRecord(product,draft){
+    const item=effectiveProduct(product,draft),edited=Object.hasOwn(draft.products,product.handle);
+    const itemNumber=inventorySearchText(product.itemNumber),compactItemNumber=itemNumber.replace(/\s+/g,'');
+    return {
+      product,item,edited,itemNumber,compactItemNumber,
+      status:item.hidden?'hidden':item.available?'available':'unavailable',
+      search:inventorySearchText([item.title,product.title,itemNumber,compactItemNumber,product.vendor,product.sourceProductType,product.handle,item.dimensionsRaw].join(' '))
+    };
+  }
+
   function inventoryPanel(state){
-    const query=ui.search.trim().toLowerCase();
-    const products=baseProducts().filter(product=>!query||[product.title,product.itemNumber,product.vendor,product.sourceProductType].some(value=>String(value||'').toLowerCase().includes(query)));
-    const shown=products.slice(0,Math.max(20,ui.inventoryPage*20));
+    const records=baseProducts().map(product=>inventoryRecord(product,state.draft));
+    const counts={all:records.length,available:0,unavailable:0,hidden:0,edited:0};
+    for(const record of records){counts[record.status]++;if(record.edited)counts.edited++;}
+    const status=Object.hasOwn(counts,ui.inventoryStatus)?ui.inventoryStatus:'all';
+    const terms=inventorySearchText(ui.search).split(/\s+/).filter(Boolean);
+    // Item 8527-4 must not also match item 8527-6 with a 4 in its dimensions.
+    const code=terms.join(' '),compactCode=terms.join('');
+    const exact=code && records.some(record=>record.itemNumber===code);
+    const compact=!exact && /[0-9]/.test(compactCode) && records.some(record=>record.compactItemNumber===compactCode);
+    const matches=records.filter(record=>{
+      if(status!=='all' && !(status==='edited'?record.edited:record.status===status))return false;
+      if(exact)return record.itemNumber===code;
+      if(compact)return record.compactItemNumber===compactCode;
+      return terms.every(term=>record.search.includes(term));
+    });
+    const shown=matches.slice(0,Math.max(20,ui.inventoryPage*20));
+    const filtering=terms.length>0||status!=='all';
+    const resultText=filtering?`${matches.length} of ${records.length} listings`:`${records.length} listings`;
+    const statusOptions=[['all','All listings'],['available','Available'],['unavailable','Unavailable'],['hidden','Hidden'],['edited','Edited in Studio']];
     return `<section class="studio-panel inventory-panel" aria-labelledby="inventory-title">
       <div class="studio-panel-heading"><p class="eyebrow">Practice inventory</p><h2 id="inventory-title">Try the whole store.</h2><p>Change how current catalog pieces appear in your practice preview, or add clearly marked sample pieces. The live Shopify catalog stays unchanged.</p></div>
-      <div class="studio-inventory-tools"><label><span>Search ${baseProducts().length} real listings</span><input type="search" id="studio-product-search" value="${escape(ui.search)}" placeholder="Title, maker, item number…"></label><strong>${products.length} found</strong></div>
-      <div class="studio-product-list">${shown.map(product=>productEditor(product,state.draft)).join('')}${shown.length<products.length?'<button class="button outline studio-load-more" type="button" data-load-products>Show 20 more</button>':''}</div>
+      <div class="studio-inventory-tools">
+        <div class="studio-inventory-fields">
+          <label class="studio-inventory-query" for="studio-product-search"><span>Find a listing</span><input type="search" id="studio-product-search" value="${escape(ui.search)}" placeholder="Name, maker, or item number" autocomplete="off" spellcheck="false" aria-controls="studio-product-list"></label>
+          <label class="studio-inventory-status" for="studio-product-status"><span>Show</span><select id="studio-product-status" aria-controls="studio-product-list">${statusOptions.map(([value,label])=>`<option value="${value}" ${status===value?'selected':''}>${label} · ${counts[value]}</option>`).join('')}</select></label>
+        </div>
+        <div class="studio-inventory-summary"><strong role="status" aria-live="polite">${resultText}</strong>${filtering?'<button class="text-link" type="button" data-clear-inventory-filters>Clear filters</button>':''}</div>
+      </div>
+      <div class="studio-product-list" id="studio-product-list">${shown.map(record=>productEditor(record.product,state.draft)).join('')}${shown.length<matches.length?'<button class="button outline studio-load-more" type="button" data-load-products>Show 20 more</button>':''}${matches.length?'':`<div class="studio-inventory-empty"><h3>No listings match.</h3><p>Try another name or item number, choose a different status, or clear the filters.</p><button class="button outline" type="button" data-clear-inventory-filters>Clear inventory filters</button></div>`}</div>
       <section class="studio-demo-section"><div class="studio-panel-heading"><p class="eyebrow">Optional sample piece</p><h3>Add something to practice with.</h3><p>Sample pieces exist only in this browser and are labeled as Owner Studio inventory.</p></div>
         <form id="studio-custom-product-form" class="studio-card studio-custom-form">
           <label class="studio-field studio-field-full"><span>Title</span><input name="title" maxlength="160" required></label>
@@ -518,7 +554,7 @@
   }
 
   function signOut(){
-    setSignedIn(false);root.clearTimeout(ui.searchTimer);ui.message='';ui.contentConflict=null;ui.contentExpected={};
+    setSignedIn(false);root.clearTimeout(ui.searchTimer);ui.search='';ui.inventoryStatus='all';ui.openProduct='';ui.message='';ui.contentConflict=null;ui.contentExpected={};
     const warnings=[];
     if(sessionInMemory)warnings.push('Signed out on this page. Session storage could not be cleared; close this tab to finish signing out.');
     try{
@@ -539,6 +575,8 @@
       if(cancel){const pending=pendingConfirm;closeConfirm();pending?.onCancel?.();return;}
       if(event.target.closest('[data-confirm-accept]')){await acceptConfirm();return;}
       if(pendingConfirm&&!event.target.closest('#studio-confirm-dialog')){event.preventDefault();return;}
+      const productSummary=event.target.closest('.studio-product summary');
+      if(productSummary){const details=productSummary.closest('[data-product-handle]');root.setTimeout(()=>{ui.openProduct=details?.open?details.dataset.productHandle:'';},0);return;}
       const discard=event.target.closest('[data-discard-edits]');
       if(discard){openConfirm({title:'Discard unsaved entries?',copy:'Only entries you have not saved in the current section will be discarded. Saved changes remain.',actionLabel:'Discard unsaved entries',trigger:discard,restoreSelector:'[aria-current="page"]',work:()=>{host.querySelectorAll(editableForms).forEach(form=>form.reset());ui.contentConflict=null;ui.contentExpected={};ui.message='Unsaved entries discarded.';ui.messageKind='status';renderApp();}});return;}
       const useSaved=event.target.closest('[data-content-use-saved]');
@@ -557,7 +595,7 @@
         saveContentForm(form,'Your entry and the other changes were saved.');return;
       }
       const tab=event.target.closest('[data-studio-tab]');if(tab){if(requireSavedEntries())setTab(tab.dataset.studioTab);return;}
-      if(event.target.closest('[data-load-products],[data-reset-product],[data-delete-custom]')&&!requireSavedEntries())return;
+      if(event.target.closest('[data-load-products],[data-reset-product],[data-delete-custom],[data-clear-inventory-filters]')&&!requireSavedEntries())return;
       const preset=event.target.closest('[data-preset]');if(preset){action(()=>stateApi().updateDraft({design:PRESETS[preset.dataset.preset].design}),PRESETS[preset.dataset.preset].label+' palette applied.');return;}
       if(event.target.closest('[data-preview-store]')){activateAndNavigate(true);return;}
       if(event.target.closest('[data-return-original]')){activateAndNavigate(false);return;}
@@ -571,6 +609,7 @@
       if(removeVersion){const version=current().versions.find(item=>item.id===removeVersion.dataset.deleteVersion);openConfirm({title:'Delete this saved version?',copy:`${version?.name||'This version'} will be removed from this browser. Deleting a named version cannot be undone. Your current draft is not changed.`,actionLabel:'Delete saved version',trigger:removeVersion,restoreSelector:'[data-studio-tab="versions"]',work:()=>action(()=>stateApi().deleteVersion(removeVersion.dataset.deleteVersion),'Saved version deleted.')});return;}
       const resetProduct=event.target.closest('[data-reset-product]');if(resetProduct){const handle=resetProduct.closest('[data-product-handle]').dataset.productHandle;action(()=>stateApi().updateDraft({products:{[handle]:null}}),'Original listing restored in the practice preview.');return;}
       const removeCustom=event.target.closest('[data-delete-custom]');if(removeCustom){const customProducts=current().draft.customProducts.filter(item=>item.handle!==removeCustom.dataset.deleteCustom);action(()=>stateApi().updateDraft({customProducts}),'Sample piece removed.');return;}
+      if(event.target.closest('[data-clear-inventory-filters]')){ui.search='';ui.inventoryStatus='all';ui.inventoryPage=1;ui.openProduct='';renderApp();root.setTimeout(()=>root.document.querySelector('#studio-product-search')?.focus(),0);return;}
       if(event.target.closest('[data-load-products]')){ui.inventoryPage++;renderApp();return;}
       const clearOrders=event.target.closest('[data-clear-orders]');
       if(clearOrders){openConfirm({title:'Clear all practice orders?',copy:'Every practice order saved in this browser will be removed. This does not affect Shopify or any real order, and it cannot be undone.',actionLabel:'Clear practice orders',trigger:clearOrders,restoreSelector:'[data-studio-tab="orders"]',work:()=>action(()=>stateApi().clearOrders(),'Practice orders cleared.')});return;}
@@ -607,6 +646,10 @@
       if(event.target.matches('[data-show-studio-password]')){const password=host.querySelector('#studio-password');if(password)password.type=event.target.checked?'text':'password';return;}
       if(!signedIn())return;
       if(event.target.closest(editableForms))refreshFeedback();
+      if(event.target.id==='studio-product-status'){
+        if(!requireSavedEntries()){event.target.value=ui.inventoryStatus;return;}
+        ui.inventoryStatus=event.target.value;ui.inventoryPage=1;ui.openProduct='';renderApp();root.setTimeout(()=>root.document.querySelector('#studio-product-status')?.focus(),0);return;
+      }
       const design=event.target.closest('[data-design-field]');
       if(design){action(()=>stateApi().updateDraft({design:{[design.name]:designValue(design)}}),'Design change saved.',{keepDesignControls:true});return;}
       const picker=event.target.closest('[data-color-picker]');

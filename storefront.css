@@ -393,6 +393,27 @@
 .empty h3 { font-size: clamp(25px, 3vw, 36px); }
 .empty p { margin: 12px auto 20px; color: var(--muted); }
 
+.catalog-page .product-grid > .catalog-empty {
+  grid-column: 1 / -1;
+  max-width: none;
+}
+
+.catalog-empty .eyebrow {
+  margin: 0 0 10px;
+  color: var(--red);
+}
+
+.catalog-empty > p:not(.eyebrow) { max-width: 54ch; }
+
+.catalog-empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 9px;
+}
+
+.catalog-empty-actions .button { margin: 0; }
+
 /* Full product ----------------------------------------------------------- */
 .product-page {
   width: min(100%, 1540px);

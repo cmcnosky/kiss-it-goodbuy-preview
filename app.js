@@ -14,7 +14,20 @@ const cartStorageKey=studioActive?'kigb-studio-cart-v1':'kigb-cart-v1',favorites
 const studioContent=(key,fallback)=>studioActive?(studioState.draft.content?.[key]??fallback):fallback;
 let inventory=studioActive&&window.KIGBStudioRuntime?window.KIGBStudioRuntime.applyInventory(baseInventory,studioState.draft):baseInventory;
 const edits=window.PRODUCTS||[];
-function presentProducts(list){return list.map(p=>{const images=Photos.gallery(p),old=edits.find(x=>x.handle===p.handle),preferredTitle=p._studioEditedTitle?p.title:(old?.displayTitle||p.title),displayTitle=p._studioEditedTitle?p.title:window.KIGBCatalog.accurateTitle({...p,displayTitle:preferredTitle});return {...p,images,exactTitle:p.title,displayTitle,image:images[0]?.src||'assets/brand-original.png',altImage:images[1]?.src,dimensionsShort:/gift.?card/i.test(p.title)?`${money(p.minPrice)}–${money(p.maxPrice)} denominations`:p.dimensionsRaw||'Measurements: ask the gallery',category:p.sourceProductType||'Gallery find',itemNumber:p.itemNumber||p.variants[0]?.sku||'',referenceId:String(p.id)};});}
+// Only expand inventory shorthand in the display copy. The source title,
+// search data, measurements, condition notes and owner edits stay intact.
+function shopTitle(product,preferred){
+ if(product._studioEditedTitle)return product.title;
+ const title=window.KIGBCatalog.accurateTitle({...product,displayTitle:preferred});
+ if(title!==product.title)return title;
+ const size=String(product.dimensionsRaw||'').trim();
+ const withoutSize=size && title.endsWith(' '+size) && /\d\s*(?:[LWDH]\s*)?[x×]\s*\d/i.test(size)
+  ?title.slice(0,-size.length).trim():title;
+ return withoutSize.replace(/\bVtg\b/ig,'Vintage').replace(/\bW\s*\/\s*(?=[A-Za-z])/g,'with ')
+  .replace(/\bGls\b/ig,'Glass').replace(/\b(\d+)-Lt\b/ig,'$1-Light')
+  .replace(/\b(\d+)pc\b/ig,'$1-Piece');
+}
+function presentProducts(list){return list.map(p=>{const images=Photos.gallery(p),old=edits.find(x=>x.handle===p.handle),preferredTitle=p._studioEditedTitle?p.title:(old?.displayTitle||p.title),displayTitle=shopTitle(p,preferredTitle);return {...p,images,exactTitle:p.title,displayTitle,image:images[0]?.src||'assets/brand-original.png',altImage:images[1]?.src,dimensionsShort:/gift.?card/i.test(p.title)?`${money(p.minPrice)}–${money(p.maxPrice)} denominations`:p.dimensionsRaw||'Measurements: ask the gallery',category:p.sourceProductType||'Gallery find',itemNumber:p.itemNumber||p.variants[0]?.sku||'',referenceId:String(p.id)};});}
 function catalogCardinality(products){if(!Array.isArray(products)||!products.length)throw new Error('Catalog contains no products');const productIds=new Set(),handles=new Set(),variantIds=new Set();for(const product of products){const id=String(product?.id||''),handle=String(product?.handle||'');if(!/^\d+$/.test(id)||productIds.has(id))throw new Error('Catalog has a missing or duplicate product ID');if(!/^[a-z0-9][a-z0-9-]{0,254}$/.test(handle)||handles.has(handle))throw new Error('Catalog has a missing or duplicate product handle');if(!Array.isArray(product.variants)||!product.variants.length)throw new Error('Catalog product has no variants');productIds.add(id);handles.add(handle);for(const variant of product.variants){const variantId=String(variant?.id||'');if(!/^\d+$/.test(variantId)||variantIds.has(variantId))throw new Error('Catalog has a missing or duplicate variant ID');variantIds.add(variantId);}}return {products:productIds.size,variants:variantIds.size};}
 function assertLiveCatalogComplete(products,baselineProducts=baseInventory.products){const current=catalogCardinality(products),baseline=catalogCardinality(baselineProducts);for(const key of ['products','variants']){const lost=baseline[key]-current[key];if(lost>=10&&lost/baseline[key]>=.25)throw new Error(`Live catalog ${key} fell from ${baseline[key]} to ${current[key]}`);}return current;}
 let PRODUCTS=presentProducts(inventory.products),liveState='snapshot',liveTime=inventory.fetchedAt,refreshPromise=null;
@@ -95,6 +108,12 @@ function photoSizeControls() {
  return `<button type="button" class="text-link" data-photo-zoom aria-pressed="false" aria-keyshortcuts="+ = - 0">Zoom in</button><button type="button" class="text-link" data-photo-size aria-pressed="false">View at 100%</button>`;
 }
 
+function phonePurchase(product,variant){
+ if(isGiftCard(product)||product.variants.length!==1)return '';
+ const inBag=cartLines.some(line=>line.variantId==='gid://shopify/ProductVariant/'+variant.id);
+ const action=inBag?`<a class="button" href="cart.html">View bag ${icon('arrow')}</a>`:`<button class="button" type="submit" form="add-to-cart" aria-label="Add ${esc(product.displayTitle)} to bag">Add to bag ${icon('bag')}</button>`;
+ return `<div class="phone-purchase"><span><strong>${money(variant.priceCents/100)}</strong>${stock(variant)}</span>${variant.available?action:''}</div>`;
+}
 function productPage(){
  const product=PRODUCTS.find(item=>item.handle===productHandle);
  if(!product){
@@ -117,7 +136,7 @@ function productPage(){
  const conditionFact=isGift?'':condition
   ? `<div><dt>Listed condition</dt><dd class="listed-condition"><strong>${esc(condition)}</strong><small class="measurement-note">This is the condition shown in the listing. Ask the gallery about specific wear or repairs.</small></dd></div>`
   : '<div><dt>Condition check</dt><dd>Ask the gallery about wear, repairs, marks, and close-up photographs.</dd></div>';
- return `<main id="main" class="product-page"><div class="breadcrumb"><a href="index.html">Home</a> / <a href="collection.html">Shop the finds</a> / ${esc(product.sourceProductType||'Gift card')}</div><div class="product-layout"><div class="product-gallery">${gallery}</div><div class="product-purchase"><p class="eyebrow">${esc(product.vendor||product.sourceProductType||'From the gallery')} · ${isGift?'Digital gift card':'Item '+esc(product.itemNumber)}</p><h1>${esc(product.displayTitle)}</h1><div id="product-price" class="product-price">${variantPrice(variant)}</div><div class="product-availability"><span id="variant-stock">${stock(variant)}</span><span data-pickup-status>${isGift?'Gift card details in the listing':'Local pickup · Grapevine, Texas'}</span></div><form id="add-to-cart" data-handle="${product.handle}">${variantOptions}<div class="purchase-controls"><label for="product-quantity">Quantity<input type="number" min="1" max="250" step="1" name="quantity" id="product-quantity" value="1" required inputmode="numeric"></label><button type="submit" class="button red" id="add-button" ${variant.available?'':'disabled'}>${addLabel} ${icon('bag')}</button></div><p class="form-note">${studioActive?'This is practice inventory. Adding a piece does not reserve real stock.':'Adding this piece to your bag does not reserve it. The store confirms stock and totals at checkout.'}</p><div id="add-confirmation" class="add-confirmation" role="status" hidden></div></form>${giftPanel}<div class="detail-actions"><button class="button outline" data-save="${product.handle}" aria-pressed="${saved.has(product.handle)}" aria-label="${saved.has(product.handle)?'Unsave ':'Save '}${esc(product.displayTitle)}">${icon('heart')} <span data-save-label>${saved.has(product.handle)?'Saved to shortlist':'Save to shortlist'}</span></button><button class="text-link" data-share-piece="${product.handle}">Share this find ↗</button></div>${snapshot()}<dl class="product-facts"><div><dt>${isGift?'Reference':'Item number'}</dt><dd>${isGift?'Gift card':esc(product.itemNumber)}</dd></div>${measurementFact}${conditionFact}</dl>${productQuestionPanel(product,isGift)}<div class="product-reassurance"><details open><summary>Pickup, transport & returns</summary><p>${isGift?'See the store’s gift card terms and delivery information in the listing.':'Pieces purchased online must be picked up at 201 E. Franklin Street in Grapevine. Bring a suitable vehicle, or ask the gallery to recommend a local mover.'}</p>${isGift?'':'<p>Ask about returns before buying. The store’s policy says refunds must be arranged in person. Approved refunds are issued by check, minus a 3.3% transaction fee.</p>'}<p><a href="https://kissitgoodbuy.net/policies/shipping-policy">Pickup & transport policy ↗</a> · <a href="https://kissitgoodbuy.net/policies/refund-policy">Return policy ↗</a></p></details><a class="text-link" href="tel:+18174819754">Call 817-481-9754</a><a class="text-link" href="${product.productUrl}">View the store’s original listing ↗</a></div></div><div class="product-description"><h2>About this piece</h2><div class="source-description">${product.sourceHtml||'<p>Ask the gallery for more details about this piece.</p>'}</div></div></div>${relatedProducts(product)}${recentlyViewed()}<dialog id="photo-dialog" class="dialog photo-dialog" aria-labelledby="photo-dialog-label"><div class="dialog-top"><span id="photo-dialog-label">${esc(product.displayTitle)}</span><button class="icon-button" data-close aria-label="Close photograph">${icon('close')}</button></div><div class="photo-dialog-stage" role="region" aria-label="Photograph">${productPhoto(product,0,{id:'zoom-image',width:2000,height:2000,loading:'lazy',fullSize:true})}</div><div class="photo-dialog-tools" aria-label="Photograph viewing options">${photoSizeControls()}<button type="button" class="text-link" data-photo-version="original">View store photo</button></div></dialog></main>`;
+ return `<main id="main" class="product-page"><div class="breadcrumb"><a href="index.html">Home</a> / <a href="collection.html">Shop the finds</a> / ${esc(product.sourceProductType||'Gift card')}</div><div class="product-layout"><div class="product-gallery">${phonePurchase(product,variant)}${gallery}</div><div class="product-purchase"><p class="eyebrow">${esc(product.vendor||product.sourceProductType||'From the gallery')} · ${isGift?'Digital gift card':'Item '+esc(product.itemNumber)}</p><h1>${esc(product.displayTitle)}</h1><div id="product-price" class="product-price">${variantPrice(variant)}</div><div class="product-availability"><span id="variant-stock">${stock(variant)}</span><span data-pickup-status>${isGift?'Gift card details in the listing':'Local pickup · Grapevine, Texas'}</span></div><form id="add-to-cart" data-handle="${product.handle}">${variantOptions}<div class="purchase-controls"><label for="product-quantity">Quantity<input type="number" min="1" max="250" step="1" name="quantity" id="product-quantity" value="1" required inputmode="numeric"></label><button type="submit" class="button red" id="add-button" ${variant.available?'':'disabled'}>${addLabel} ${icon('bag')}</button></div><p class="form-note">${studioActive?'This is practice inventory. Adding a piece does not reserve real stock.':'Adding this piece to your bag does not reserve it. The store confirms stock and totals at checkout.'}</p><div id="add-confirmation" class="add-confirmation" role="status" hidden></div></form>${giftPanel}<div class="detail-actions"><button class="button outline" data-save="${product.handle}" aria-pressed="${saved.has(product.handle)}" aria-label="${saved.has(product.handle)?'Unsave ':'Save '}${esc(product.displayTitle)}">${icon('heart')} <span data-save-label>${saved.has(product.handle)?'Saved to shortlist':'Save to shortlist'}</span></button><button class="text-link" data-share-piece="${product.handle}">Share this find ↗</button></div>${snapshot()}<dl class="product-facts"><div><dt>${isGift?'Reference':'Item number'}</dt><dd>${isGift?'Gift card':esc(product.itemNumber)}</dd></div>${measurementFact}${conditionFact}</dl>${productQuestionPanel(product,isGift)}<div class="product-reassurance"><details open><summary>Pickup, transport & returns</summary><p>${isGift?'See the store’s gift card terms and delivery information in the listing.':'Pieces purchased online must be picked up at 201 E. Franklin Street in Grapevine. Bring a suitable vehicle, or ask the gallery to recommend a local mover.'}</p>${isGift?'':'<p>Ask about returns before buying. The store’s policy says refunds must be arranged in person. Approved refunds are issued by check, minus a 3.3% transaction fee.</p>'}<p><a href="https://kissitgoodbuy.net/policies/shipping-policy">Pickup & transport policy ↗</a> · <a href="https://kissitgoodbuy.net/policies/refund-policy">Return policy ↗</a></p></details><a class="text-link" href="tel:+18174819754">Call 817-481-9754</a><a class="text-link" href="${product.productUrl}">View the store’s original listing ↗</a></div></div><div class="product-description"><h2>About this piece</h2>${!product._studioEditedTitle&&product.displayTitle!==product.title&&!product.description?.includes(product.title)?`<p class="listing-title">Listed as ${esc(product.title)}</p>`:''}<div class="source-description">${product.sourceHtml||'<p>Ask the gallery for more details about this piece.</p>'}</div></div></div>${relatedProducts(product)}${recentlyViewed()}<dialog id="photo-dialog" class="dialog photo-dialog" aria-labelledby="photo-dialog-label"><div class="dialog-top"><span id="photo-dialog-label">${esc(product.displayTitle)}</span><button class="icon-button" data-close aria-label="Close photograph">${icon('close')}</button></div><div class="photo-dialog-stage" role="region" aria-label="Photograph">${productPhoto(product,0,{id:'zoom-image',width:2000,height:2000,loading:'lazy',fullSize:true})}</div><div class="photo-dialog-tools" aria-label="Photograph viewing options">${photoSizeControls()}<button type="button" class="text-link" data-photo-version="original">View store photo</button></div></dialog></main>`;
 }
 function displaySelection(images,count){
  const candidates=[...images.map(productByImage),...PRODUCTS];
@@ -169,7 +188,9 @@ function visualDepartments() {
   ];
   const used = new Set();
   return departments.map(department => {
-    const [piece] = chapterFinds([department.preferred], product => matchesCategory(product, department.category), 1, used);
+    const inDepartment = product => matchesCategory(product, department.category);
+    const preferred = product => inDepartment(product) && (department.category !== 'Art & Objects' || chapterMatches.color(product));
+    const piece = chapterFinds([department.preferred], preferred, 1, used)[0] || chapterFinds([], inDepartment, 1, used)[0];
     if (piece) used.add(piece.id);
     const photo = piece ? Photos.image(piece.images[0],{alt:'',width:240,height:180,loading:'lazy'}) : '';
     return `<a href="collection.html?${department.filter}">${photo}<span>${esc(department.name)} ${icon('arrow')}</span></a>`;
@@ -198,7 +219,68 @@ function galleryPhoto(key, eager = false) {
   return archivePhotoLink(image, file, alt);
 }
 
+// A reading nook is built from whole listings, never from individual variant
+// prices or from the archive. When one category empties the module steps aside.
+const nookSlots=[
+ {name:'Chair',type:/^(?:accent chair|chair|chair & ottoman)$/i,first:['3678-305','8486-4','9000-2224','8435-47','9000-1983']},
+ {name:'Side table',type:/^(?:side table|accent table|end table)$/i,first:['3678-302','5846-990','9000-1243','8435-159','7121-19']},
+ {name:'Lamp',type:/^(?:table|accent|desk) lamp$/i,first:['9000-2206','6629-20','4370-35','8435-40','9000-1880']}
+];
+const nookKey=studioActive?'kigb-practice-nook':'kigb-reading-nook';
+let nookHandles=[];
+try{
+ const value=JSON.parse(window.sessionStorage?.getItem(nookKey)||'[]');
+ if(Array.isArray(value)&&value.length===3&&value.every(v=>typeof v==='string'))nookHandles=value;
+}catch{} // A private browser can still use the mixer for this visit.
+function nookSelection(catalog,handles){
+ const eligible=catalog.filter(p=>p.available&&p.images?.length&&p.variants.length===1&&p.variants[0].available
+   &&Number.isSafeInteger(p.variants[0].priceCents)&&p.variants[0].priceCents>0&&!isGiftCard(p));
+ const groups=nookSlots.map(({type,first})=>{
+  const order=p=>first.includes(p.itemNumber)?first.indexOf(p.itemNumber):first.length;
+  const seen=new Set();
+  return eligible.filter(p=>type.test(String(p.sourceProductType||'').trim())&&!/\b(pendant|chandelier|sconce)\b/i.test(p.title))
+   .sort((a,b)=>order(a)-order(b)||chapterDate(b)-chapterDate(a))
+   .filter(p=>!seen.has(p.displayTitle)&&seen.add(p.displayTitle));
+ });
+ if(groups.some(group=>!group.length))return null;
+ const pieces=groups.map((group,i)=>group.find(p=>p.handle===handles[i])||group[0]);
+ return {groups,pieces,total:pieces.reduce((sum,p)=>sum+p.variants[0].priceCents,0)};
+}
+function nookCaption(piece){
+ if(piece._studioEditedTitle)return piece.displayTitle;
+ const captions={
+  '9413782208749':'Design Within Reach Lina chair',
+  '9311180226797':'Lulu and Georgia Stein side table',
+  '8745043132653':'Uttermost Minaret table lamp'
+ };
+ return captions[piece.id] && !/as[ -]?is|damage|repair|wear/i.test(piece.title)?captions[piece.id]:piece.displayTitle;
+}
+function nookCard(selection,index){
+ const p=selection.pieces[index],slot=nookSlots[index],price=money(p.variants[0].priceCents/100);
+ const control=(delta,label)=>`<button type="button" id="nook-${index}-${label}" data-switch-piece="${index}" data-direction="${delta}" aria-label="${label} ${slot.name.toLowerCase()}">${icon('arrow')}</button>`;
+ return `<article class="nook-piece" data-nook-handle="${esc(p.handle)}">
+   <a class="nook-photo" href="${productHref(p)}" aria-label="View ${esc(p.displayTitle)}">${productPhoto(p,0,{width:520,height:520,loading:'lazy'})}</a>
+   <div class="nook-paging">${selection.groups[index].length>1?control(-1,'Previous'):''}<span>${slot.name}</span>${selection.groups[index].length>1?control(1,'Next'):''}</div>
+   <a class="nook-name" href="${productHref(p)}"><span>${esc(nookCaption(p))}</span><strong>${price}</strong></a>
+ </article>`;
+}
+function readingNook(selection){
+ if(!selection)return '';
+ const allSaved=selection.pieces.every(p=>saved.has(p.handle));
+ return `<div class="nook-head"><div><p class="eyebrow">Mix &amp; match</p><h2 id="nook-title">Build a <em>reading nook.</em></h2></div>
+   <p>Swap a piece with the arrows. Tap a photo to see the full listing.</p></div>
+   <div class="nook-pieces">${nookSlots.map((_,i)=>nookCard(selection,i)).join('')}</div>
+   <div class="nook-foot">
+     <div class="nook-total"><span>Subtotal for all three</span><strong>${money(selection.total/100)}</strong></div>
+     <button type="button" class="button" id="nook-save" ${allSaved?'disabled':''}>${icon('heart')} <span>${allSaved?'All three saved':'Save all three'}</span></button>
+     <a class="text-link" id="nook-view" href="shortlist.html">View shortlist</a>
+     ${studioActive?'':'<button type="button" class="text-link" id="nook-share">Copy a link to this set</button>'}
+   </div>
+   <p role="status" class="nook-status"></p>`;
+}
+
 function home(){
+ const nook=nookSelection(PRODUCTS,nookHandles);
  const arrivals=latestFinds([]);
  const [relatedLight]=chapterFinds(['brenta-chandelier.jpg'], chapterMatches.light, 1);
  const chapterUsed=new Set(relatedLight ? [relatedLight.id] : []);
@@ -209,31 +291,51 @@ function home(){
  const colors=chapterFinds(['birdhouse-painting.jpg','medallion-sculpture.jpg'],chapterMatches.color,2,chapterUsed);colors.forEach(p=>chapterUsed.add(p.id));
  return `<main id="main" class="gallery-home affection-home">
  <section class="room-entrance affection-hero" aria-labelledby="welcome-title">
-   <div class="room-welcome affection-hero-copy"><div><p class="eyebrow">Furniture consignment in Grapevine</p><h1 id="welcome-title">${esc(studioContent('heroTitle','Objects of'))}<br> <em>${esc(studioContent('heroAccent','affection.'))}</em></h1></div><div class="welcome-action"><p>${esc(studioContent('heroIntro','Come for a chair. You might fall for a chandelier.')).replace(/\n/g,'<br> ')}</p><a class="button red" href="collection.html">Shop the inventory</a><a class="text-link" href="visit.html">Plan your visit</a></div></div>
-   <figure class="room-photograph affection-hero-photograph gallery-print">
-     <div class="gallery-print-image">${archivePhotoLink(`<img src="assets/editorial/cat-meets-eames.webp" width="900" height="900" alt="Orange Eames chairs with molded seats and chrome wire bases" fetchpriority="high" decoding="async">`, 'assets/editorial/cat-meets-eames.webp', 'Orange Eames chairs')}</div>
-     <figcaption class="gallery-cat-caption"><span class="print-title"><small>Gallery archive</small><strong>Orange Eames chairs</strong></span><a class="text-link" href="collection.html?collection=seating">Shop seating</a></figcaption>
-   </figure>
+   <div class="room-welcome affection-hero-copy"><div><p class="eyebrow">Furniture consignment in Grapevine</p><h1 id="welcome-title">${esc(studioContent('heroTitle','Objects of'))}<br> <em>${esc(studioContent('heroAccent','affection.'))}</em></h1></div><div class="welcome-action"><p>${esc(studioContent('heroIntro','Come for a chair. You might fall for a chandelier.')).replace(/^Come for a chair[.] You might fall for a chandelier[.]$/,'Come for a chair.<br> You might fall for a chandelier.').replace(/\n/g,'<br> ')}</p><a class="button red" href="collection.html">Shop the inventory ${icon('arrow')}</a><a class="text-link" href="visit.html">Plan your visit</a></div></div>
+   <div class="room-photograph shop-window" role="group" aria-label="From the gallery archive">
+     <figure class="window-seat">
+       ${archivePhotoLink(`<img src="assets/editorial/cat-meets-eames.webp" width="900" height="900" alt="Orange Eames chairs with molded seats and chrome wire bases" fetchpriority="high" decoding="async">`, 'assets/editorial/cat-meets-eames.webp', 'Orange Eames chairs')}
+       <figcaption><span class="print-title"><small>Gallery archive</small><strong>Orange Eames chairs</strong></span><a href="collection.html?collection=seating" aria-label="Shop seating"><span>Shop </span>seating ${icon('arrow')}</a></figcaption>
+     </figure>
+     <figure class="window-light">
+       ${archivePhotoLink(`<img src="assets/editorial/crystal-chandelier-prisms.webp" width="1448" height="1086" alt="Faceted crystal chandelier prisms catching amber light" decoding="async">`, 'assets/editorial/crystal-chandelier-prisms.webp', 'Crystal chandelier prisms')}
+       <figcaption><a href="collection.html?category=Lighting" aria-label="Shop lighting"><span>Shop </span>lighting ${icon('arrow')}</a></figcaption>
+     </figure>
+     <figure class="window-art">
+       ${galleryPhoto('drummer',true)}
+       <figcaption><a href="collection.html?collection=art" aria-label="Shop art"><span>Shop </span>art ${icon('arrow')}</a></figcaption>
+     </figure>
+   </div>
  </section>
 
  <div class="gallery-finder">
    <label for="home-search">Search the shop</label>
    <form action="collection.html" class="home-search finder-form" role="search" aria-label="Search the inventory">
-     ${icon('search')}<input id="home-search" name="q" type="search" placeholder="Maker, item or keyword"><button type="submit">Search</button>
+     ${icon('search')}<input id="home-search" name="q" type="search" placeholder="Try sofa or lamp" autocomplete="off" aria-controls="shop-matches"><button type="submit">Search</button>
    </form>
+   <a href="index.html#reading-nook" id="nook-jump" ${nook?'':'hidden'}>Build a reading nook <span aria-hidden="true">↓</span></a>
+ </div>
+ <div id="shop-matches" hidden>
+   <div class="match-intro"><span role="status"></span><button type="button" aria-label="Close search suggestions" data-dismiss-matches>${icon('close')}</button></div>
+   <div class="match-pieces"></div>
  </div>
 
- <section class="gallery-discovery" aria-labelledby="discovery-title">
-   <div class="discovery-heading"><h2 id="discovery-title">Shop by department</h2><a class="text-link" href="collection.html?budget=500">Browse finds $500 &amp; under</a></div>
-   <nav class="department-portraits" aria-label="Shop by department">${visualDepartments()}</nav>
+ <section class="gallery-discovery" aria-label="Browse the inventory">
    <div class="arrival-heading"><div><h2>New arrivals</h2></div><div class="arrival-heading-actions"><div class="arrival-controls" aria-label="Browse new arrivals" hidden><button type="button" data-arrival-step="-1" aria-label="Previous arrivals" aria-controls="arrival-track">←</button><button type="button" data-arrival-step="1" aria-label="Next arrivals" aria-controls="arrival-track">→</button></div><a class="text-link" href="collection.html?collection=new-items&amp;sort=newest">View all new arrivals</a></div></div>
    <div class="arrival-track" id="arrival-track" role="region" aria-label="New arrivals" tabindex="0">${arrivals.length?arrivals.map(productCard).join(''):'<p>Explore the full inventory for the latest available pieces.</p>'}</div>
    <div class="discovery-foot">${snapshot()}<a href="planner.html">${icon('heart')} Check the fit and plan your pickup ${icon('arrow')}</a></div>
+   <div class="discovery-heading"><h2 id="discovery-title">Shop by department</h2><a class="text-link" href="collection.html?budget=500">Browse finds $500 &amp; under</a></div>
+   <nav class="department-portraits" aria-label="Shop by department">${visualDepartments()}</nav>
  </section>
 
+ <section id="reading-nook" aria-label="Build a reading nook" tabindex="-1" ${nook?'':'hidden'}>${readingNook(nook)}</section>
  <aside class="gallery-proof" aria-label="Local recognition"><p><strong>Voted first in furniture and home decor</strong><span>2026 Southlake Style Readers’ Choice</span></p><a href="https://www.southlakestyle.com/readers-choice/readers-choice-2026/readers-choice-2026-retail/" target="_blank" rel="noopener">See the results ↗</a></aside>
 
- <section class="gallery-chapter light-chapter" aria-labelledby="light-title">
+ <div class="gallery-index" hidden role="group" aria-label="Browse gallery features">
+   <span>Inside the gallery</span>
+   ${['Lighting','Furniture','Art','Archive'].map((label,i)=>`<button type="button" aria-pressed="${i===0}" aria-controls="feature-${i}">${label}</button>`).join('')}
+ </div>
+ <section id="feature-0" class="gallery-chapter light-chapter" aria-labelledby="light-title">
    <figure class="chapter-photograph murano-study">
      <div class="murano-print">
        <span class="study-label">Gallery archive</span>
@@ -247,18 +349,23 @@ function home(){
    </div>
  </section>
 
- <section class="form-chapter" aria-labelledby="form-title"><div class="form-heading"><p class="eyebrow">From the online inventory</p><h2 id="form-title">Furniture with<br><em>character.</em></h2><p>Notice the shape of a mirror or the grain on a cabinet door. Those details can make an everyday piece stand out.</p><a href="collection.html?category=Tables%20%26%20Storage" class="text-link">Explore furniture & storage ${icon('arrow')}</a></div><div class="form-main">${forms[0]?productCard(forms[0]):chapterEmpty('No available furniture or mirrors are shown online right now.','collection.html?category=Tables%20%26%20Storage','Browse furniture & storage')}</div><div class="form-side">${forms[1]?productCard(forms[1]):''}<a class="browse-mirrors" href="collection.html?collection=mirrors-1">Mirrors<span>Shop the collection ${icon('arrow')}</span></a></div></section>
+ <section id="feature-1" class="form-chapter" aria-labelledby="form-title"><div class="form-heading"><p class="eyebrow">From the online inventory</p><h2 id="form-title">Furniture with<br><em>character.</em></h2><p>Notice the shape of a mirror or the grain on a cabinet door. Those details can make an everyday piece stand out.</p><a href="collection.html?category=Tables%20%26%20Storage" class="text-link">Explore furniture & storage ${icon('arrow')}</a></div><div class="form-main">${forms[0]?productCard(forms[0]):chapterEmpty('No available furniture or mirrors are shown online right now.','collection.html?category=Tables%20%26%20Storage','Browse furniture & storage')}</div><div class="form-side">${forms[1]?productCard(forms[1]):''}<a class="browse-mirrors" href="collection.html?collection=mirrors-1">Mirrors<span>Shop the collection ${icon('arrow')}</span></a></div></section>
 
- <section class="gallery-chapter color-chapter" aria-labelledby="color-title"><div class="chapter-shop"><p class="eyebrow">Art &amp; objects</p><h2 id="color-title">The piece that<br><em>starts a conversation.</em></h2><p>Look at the streaks of blue and green around the drummer. You can almost see him move.</p><a href="collection.html?category=Art%20%26%20Objects" class="text-link">Explore art & objects ${icon('arrow')}</a>${chapterPieces(colors,'No available art or objects are shown online right now.','collection.html?category=Art%20%26%20Objects','Browse art & objects')}</div><figure class="chapter-photograph drummer-study"><div class="drummer-print">${galleryPhoto('drummer')}<figcaption>Jazz Musician<span>Michael Smiroldo · Gallery archive</span></figcaption></div></figure></section>
+ <section id="feature-2" class="gallery-chapter color-chapter" aria-labelledby="color-title"><div class="chapter-shop"><p class="eyebrow">Art &amp; objects</p><h2 id="color-title">The piece that<br><em>starts a conversation.</em></h2><p>Look at the streaks of blue and green around the drummer. You can almost see him move.</p><a href="collection.html?category=Art%20%26%20Objects" class="text-link">Explore art & objects ${icon('arrow')}</a>${chapterPieces(colors,'No available art or objects are shown online right now.','collection.html?category=Art%20%26%20Objects','Browse art & objects')}</div><figure class="chapter-photograph drummer-study"><div class="drummer-print">${galleryPhoto('drummer')}<figcaption>Jazz Musician<span>Michael Smiroldo · Gallery archive</span></figcaption></div></figure></section>
 
- <section class="gallery-note affection-editorial" aria-labelledby="affection-editorial-title"><div class="affection-editorial-copy"><h2 id="affection-editorial-title">From the<br><em>gallery archive.</em></h2><p>These pieces have passed through the shop. Open either photo for a closer look at the glass or woodwork.</p><a href="story.html" class="text-link">Get to know the gallery ${icon('arrow')}</a></div><div class="affection-editorial-pictures"><figure>${archivePhotoLink(`<img src="assets/editorial/crystal-chandelier-prisms.webp" width="1448" height="1086" alt="Faceted crystal chandelier prisms catching amber light" loading="lazy" decoding="async">`, 'assets/editorial/crystal-chandelier-prisms.webp', 'Clear crystal chandelier prisms')}<figcaption><strong>Crystal chandelier prisms</strong></figcaption></figure><figure>${galleryPhoto('chest')}<figcaption><strong>Bernhardt Lane Park chest</strong></figcaption></figure></div></section>
+ <section id="feature-3" class="gallery-note affection-editorial" aria-labelledby="affection-editorial-title"><div class="affection-editorial-copy"><h2 id="affection-editorial-title">From the<br><em>gallery archive.</em></h2><p>These pieces have passed through the shop. Open either photo for a closer look at the glass or woodwork.</p><a href="story.html" class="text-link">Get to know the gallery ${icon('arrow')}</a></div><div class="affection-editorial-pictures"><figure>${archivePhotoLink(`<img src="assets/editorial/crystal-chandelier-prisms.webp" width="1448" height="1086" alt="Faceted crystal chandelier prisms catching amber light" loading="lazy" decoding="async">`, 'assets/editorial/crystal-chandelier-prisms.webp', 'Clear crystal chandelier prisms')}<figcaption><strong>Crystal chandelier prisms</strong></figcaption></figure><figure>${galleryPhoto('chest')}<figcaption><strong>Bernhardt Lane Park chest</strong></figcaption></figure></div></section>
 
  <section class="gallery-doors" aria-label="Visit or consign"><div class="visit-door"><p class="eyebrow">Visit the showroom</p><h2>Come look<br><em>around.</em></h2><p class="door-address">201 East Franklin Street<br>Historic Downtown Grapevine, Texas</p>${hours()}<div class="door-actions"><a class="button" href="${urls.maps}" target="_blank" rel="noopener">Get directions ↗</a><a class="text-link" href="visit.html">Plan your visit</a></div><p class="door-note">You’ll pick up your purchase at the gallery. If it’s a large piece, plan how you’ll get it home.</p></div><div class="consign-door"><p class="eyebrow">Consign with us</p><h2>Ready to<br><em>make room?</em></h2><p>Tell the gallery what you’d like to sell. Include the measurements, the maker if you know it, and photos that show any wear.</p><ol><li><span>01</span>Send photographs and details.</li><li><span>02</span>Wait for the gallery’s approval.</li><li><span>03</span>Schedule a time to drop it off.</li></ol><div class="door-actions"><a class="button red" href="consign.html">Offer a piece ${icon('arrow')}</a><a class="text-link" href="${urls.portal}">Consignor account ↗</a></div></div></section>
  </main>`;
 }
 function filterState(query=params){const positive=k=>{const n=Number(query.get(k));return query.has(k)&&Number.isFinite(n)&&n>=0?n:null;};return {q:(query.get('q')||'').trim(),collection:query.get('collection')||'',category:query.get('category')||'',type:query.get('type')||'',brand:query.get('brand')||'',availability:['available','sold'].includes(query.get('availability'))?query.get('availability'):'',min:positive('min'),budget:positive('budget'),sort:['newest','oldest','best-selling','relevance','price-low','price-high','name','name-desc'].includes(query.get('sort'))?(query.get('sort')==='relevance'&&!query.get('q')?'featured':query.get('sort')):(query.get('q')?'relevance':'featured'),page:Math.max(1,Math.floor(Number(query.get('page'))||1))};}
 function matchesCategory(p,c){if(!c||c==='All finds')return true;const memberships={Seating:['seating'],'Tables & Storage':['tables','dining-room','bedroom','office','living-room'],'Art & Objects':['art','home-accents','jewelry','mirrors-1'],Lighting:['lamps','ceiling-wall-1']};return (memberships[c]||[]).some(h=>p.collections.includes(h));}
-function filterProducts(list,s){const liveSearch=s.q&&remoteSearch?.query===s.q?new Set(remoteSearch.productIds.map(numericProductId)):null;let found=list.filter(p=>{const text=[p.title,p.displayTitle,p.description,p.vendor,p.sourceProductType,p.itemNumber,...p.tags,...p.variants.map(v=>v.sku)].join(' ').toLowerCase();return (liveSearch?liveSearch.has(p.id):(!s.q||s.q.toLowerCase().split(/\s+/).every(q=>text.includes(q))))&&(!s.collection||p.collections.includes(s.collection))&&matchesCategory(p,s.category)&&(!s.type||p.sourceProductType===s.type)&&(!s.brand||p.vendor===s.brand)&&(!s.availability||(s.availability==='available')===p.available)&&p.variants.some(v=>(s.min===null||v.price>=s.min)&&(s.budget===null||v.price<=s.budget));});if(remoteOrder&&['best-selling','relevance'].includes(s.sort)){const ranks=new Map(remoteOrder.productIds.map((id,i)=>[numericProductId(id),i]));if(s.sort==='relevance')found=found.filter(p=>ranks.has(p.id));found.sort((a,b)=>(ranks.get(a.id)??99999)-(ranks.get(b.id)??99999));}else if(s.sort==='oldest')found.sort((a,b)=>new Date(a.publishedAt||a.createdAt)-new Date(b.publishedAt||b.createdAt));else if(s.sort==='price-low')found.sort((a,b)=>a.price-b.price);else if(s.sort==='price-high')found.sort((a,b)=>b.price-a.price);else if(s.sort==='name')found.sort((a,b)=>a.title.localeCompare(b.title));else if(s.sort==='name-desc')found.sort((a,b)=>b.title.localeCompare(a.title));else if(s.sort==='newest')found.sort((a,b)=>new Date(b.publishedAt||b.createdAt)-new Date(a.publishedAt||a.createdAt));else {const order=curated().map(p=>p.id);found.sort((a,b)=>(order.includes(a.id)?order.indexOf(a.id):99)-(order.includes(b.id)?order.indexOf(b.id):99));}return found;}
+function catalogSearchText(value){return String(value??'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/&/g,' and ').replace(/\bw\s*\/\s*/g,' with ').replace(/\b(?:s|set)\s*\/\s*2\b/g,' pair ').replace(/\b(?:s|set)\s*\/\s*(\d+)\b/g,' set $1 ').replace(/\bs\s*\/\s*n\b/g,' signed numbered ').replace(/\blmt[\s./-]*ed\b/g,' limited edition ').replace(/\bm(?:\s*[./-]?\s*)c(?:\s*[./-]?\s*)m\b/g,' mcm ').replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').replace(/\b(?:mcm|mid\s*century\s*modern|midcentury\s*modern)\b/g,' midcenturymodern ').replace(/\bnight\s*stands?\b|\bnightstands?\b/g,' nightstand ').replace(/\blove\s*seats?\b|\bloveseats?\b/g,' loveseat ').replace(/\b(?:coffee|cocktail)\s+tables?\b/g,' coffeetable ').replace(/\bbar\s*stools?\b|\bbarstools?\b/g,' barstool ').replace(/\bchests?\s+of\s+drawers?\b/g,' dresser ').replace(/\bset\s+(?:of\s+)?2\b|\bpairs?\b/g,' pair ').replace(/\b(?:sofas?|couch(?:es)?)\b/g,' sofa ').replace(/\b(?:vtg|vintage)\b/g,' vintage ').replace(/\b(?:sideboards?|buffets?|credenzas?|servers?)\b/g,' sideboard ').replace(/\b(?:dressers?)\b/g,' dresser ').replace(/\b(?:gls|glass)\b/g,' glass ').replace(/\b(?:drw|dwr|drawers?)\b/g,' drawer ').replace(/\b(\d+)\s*(?:pc|pcs|pieces?)\b/g,' $1 piece ').replace(/\b(?:lt|lights?)\b/g,' light ').replace(/\b(?:pc|pcs|pieces?)\b/g,' piece ').replace(/\bartworks?\b/g,' art ').replace(/\bchairs?\b/g,' chair ').replace(/\btables?\b/g,' table ').replace(/\blamps?\b/g,' lamp ').replace(/\bmirrors?\b/g,' mirror ').replace(/\bprints?\b/g,' print ').replace(/\bpaintings?\b/g,' painting ').replace(/\brugs?\b/g,' rug ').replace(/\bdesks?\b/g,' desk ').replace(/\bbeds?\b/g,' bed ').replace(/\bbench(?:es)?\b/g,' bench ').replace(/\bstools?\b/g,' stool ').replace(/\bcabinets?\b/g,' cabinet ').replace(/\bchests?\b/g,' chest ').replace(/\bsectionals?\b/g,' sectional ').replace(/\brecliners?\b/g,' recliner ').replace(/\bott?omans?\b/g,' ottoman ').replace(/\bsconces?\b/g,' sconce ').replace(/\bchandeliers?\b/g,' chandelier ').replace(/\bpendants?\b/g,' pendant ').replace(/\bsculptures?\b/g,' sculpture ').replace(/\bvases?\b/g,' vase ').replace(/\bscreens?\b/g,' screen ').replace(/\s+/g,' ').trim();}
+function catalogSearchDocument(product){const title=catalogSearchText(product.displayTitle||product.title),type=catalogSearchText(product.sourceProductType),rawTitle=catalogSearchText(product.title),extra=[];if(type==='dresser')extra.push('chest');if(type==='bachelors chest')extra.push('dresser chest');if(type==='chest'&&/\b(?:drawer|master|bombe|lane park|serpentine)\b/.test(rawTitle)&&!/\b(?:cedar|storage|apothecary|trunk|chairside|accent)\b/.test(rawTitle))extra.push('dresser');const details=catalogSearchText([product.title,product.description,product.vendor,product.sourceProductType,product.itemNumber,...product.tags,...product.variants.map(v=>v.sku),...extra].join(' '));const identifiers=[product.itemNumber,...product.variants.map(v=>v.sku)].map(catalogSearchText).filter(Boolean);return {title,type,details,identifiers,tokens:(title+' '+details).split(' ').filter(Boolean),titleTokens:title.split(' ').filter(Boolean)};}
+const catalogExactSearchTerms=new Set(['art','barstool','bed','bench','cabinet','chair','chandelier','chest','dresser','drawer','glass','lamp','light','loveseat','mirror','nightstand','ottoman','painting','pair','pendant','piece','print','recliner','rug','screen','sculpture','sectional','sconce','sideboard','sofa','stool','table','vase','vintage']);
+function catalogTokenMatches(tokens,term){return tokens.some(token=>token===term||(!catalogExactSearchTerms.has(term)&&term.length>=3&&token.startsWith(term)));}
+function catalogSearchScore(product,query){const normalized=catalogSearchText(query);if(!normalized)return 0;const terms=[...new Set(normalized.split(' ').filter(Boolean))],document=catalogSearchDocument(product),compactQuery=normalized.replace(/\s/g,''),compactIdentifiers=document.identifiers.map(value=>value.replace(/\s/g,''));if(compactQuery.length>=3&&compactIdentifiers.includes(compactQuery))return 1200;if(compactQuery.length>=4&&compactIdentifiers.some(value=>value.startsWith(compactQuery)))return 1050;if(!terms.every(term=>catalogTokenMatches(document.tokens,term)))return 0;let score=document.title===normalized?900:100;if((' '+document.title+' ').includes(' '+normalized+' '))score+=360;if(document.type===normalized)score+=220;for(const term of terms){if(document.titleTokens.includes(term))score+=42;else if(catalogTokenMatches(document.titleTokens,term))score+=28;else score+=8;}return score;}
+function filterProducts(list,s){const liveSearch=s.q&&remoteSearch?.query===s.q?new Set(remoteSearch.productIds.map(numericProductId)):null,scores=new Map(),positions=new Map(list.map((p,i)=>[p.id,i]));let found=list.filter(p=>{const score=s.q?catalogSearchScore(p,s.q):1,searchMatch=!s.q||score>0||liveSearch?.has(p.id);scores.set(p.id,score);return searchMatch&&(!s.collection||p.collections.includes(s.collection))&&matchesCategory(p,s.category)&&(!s.type||p.sourceProductType===s.type)&&(!s.brand||p.vendor===s.brand)&&(!s.availability||(s.availability==='available')===p.available)&&p.variants.some(v=>(s.min===null||v.price>=s.min)&&(s.budget===null||v.price<=s.budget));});if(s.sort==='relevance'){const ranks=remoteOrder?new Map(remoteOrder.productIds.map((id,i)=>[numericProductId(id),i])):null;if(ranks&&!s.q)found=found.filter(p=>ranks.has(p.id));found.sort((a,b)=>{const aRank=ranks?.get(a.id),bRank=ranks?.get(b.id),aRemote=aRank!==undefined,bRemote=bRank!==undefined;if(aRemote!==bRemote)return aRemote?-1:1;if(aRemote&&bRemote&&aRank!==bRank)return aRank-bRank;return (scores.get(b.id)||0)-(scores.get(a.id)||0)||(positions.get(a.id)||0)-(positions.get(b.id)||0);});}else if(remoteOrder&&s.sort==='best-selling'){const ranks=new Map(remoteOrder.productIds.map((id,i)=>[numericProductId(id),i]));found.sort((a,b)=>(ranks.get(a.id)??99999)-(ranks.get(b.id)??99999));}else if(s.sort==='oldest')found.sort((a,b)=>new Date(a.publishedAt||a.createdAt)-new Date(b.publishedAt||b.createdAt));else if(s.sort==='price-low')found.sort((a,b)=>a.price-b.price);else if(s.sort==='price-high')found.sort((a,b)=>b.price-a.price);else if(s.sort==='name')found.sort((a,b)=>a.title.localeCompare(b.title));else if(s.sort==='name-desc')found.sort((a,b)=>b.title.localeCompare(a.title));else if(s.sort==='newest')found.sort((a,b)=>new Date(b.publishedAt||b.createdAt)-new Date(a.publishedAt||a.createdAt));else {const order=curated().map(p=>p.id);found.sort((a,b)=>(order.includes(a.id)?order.indexOf(a.id):99)-(order.includes(b.id)?order.indexOf(b.id):99));}return found;}
 function filterUrl(s,patch={}){const v={...s,...patch},u=new URLSearchParams();for(const k of ['q','collection','category','type','brand','availability','min','budget','sort','page'])if(v[k]!==''&&v[k]!==null&&v[k]!==undefined&&!(k==='sort'&&v[k]==='featured')&&!(k==='page'&&v[k]===1))u.set(k,String(v[k]));return 'collection.html'+(u.size?'?'+u:'');}
 function selectOptions(values,current,first){return `<option value="">${first}</option>`+values.map(v=>`<option value="${esc(typeof v==='string'?v:v[0])}" ${(typeof v==='string'?v:v[0])===current?'selected':''}>${esc(typeof v==='string'?v:v[1])}</option>`).join('');}
 function filterFields(s,prefix){const collections=inventory.collections.filter(c=>(c.productIds.length||c.membershipUnknown)&&c.handle!=='all').map(c=>[c.handle,c.title]).sort((a,b)=>a[1].localeCompare(b[1]));const types=[...new Set(PRODUCTS.map(p=>p.sourceProductType).filter(Boolean))].sort();const brands=[...new Set(PRODUCTS.map(p=>p.vendor).filter(Boolean))].sort();return `<div class="filter-group"><label for="${prefix}-collection">Collection</label><select id="${prefix}-collection" name="collection">${selectOptions(collections,s.collection,'All collections')}</select></div><div class="filter-group"><label for="${prefix}-type">Type of piece</label><select id="${prefix}-type" name="type">${selectOptions(types,s.type,'All product types')}</select></div><div class="filter-group"><label for="${prefix}-brand">Brand or maker</label><select id="${prefix}-brand" name="brand">${selectOptions(brands,s.brand,'All brands')}</select></div><div class="filter-group"><label for="${prefix}-availability">Availability</label><select id="${prefix}-availability" name="availability">${selectOptions([['available','Available pieces'],['sold','Sold out']],s.availability,'All inventory')}</select></div><div class="filter-group"><label for="${prefix}-min">Minimum price ($)</label><input type="number" min="0" step="0.01" name="min" id="${prefix}-min" value="${s.min??''}" placeholder="No minimum"><label for="${prefix}-budget">Maximum price ($)</label><input type="number" min="0" step="0.01" name="budget" id="${prefix}-budget" value="${s.budget??''}" placeholder="No maximum"></div>`;}
@@ -286,7 +393,9 @@ function isExactCatalogShortcut(state,filters){
   return Object.entries(expected).every(([key,value])=>state[key]===value);
 }
 const filterNames={q:'search',collection:'collection',category:'category',type:'type of piece',brand:'brand or maker',availability:'availability',min:'minimum price',budget:'maximum price'};
-function catalogResults(s){const found=filterProducts(PRODUCTS,s),pages=Math.max(1,Math.ceil(found.length/24)),pageNo=Math.min(s.page,pages),start=(pageNo-1)*24,shown=found.slice(start,start+24);const active=Object.entries(s).filter(([k,v])=>['q','collection','category','type','brand','availability','min','budget'].includes(k)&&v!==''&&v!==null);return `<div class="active-filters">${active.map(([k,v])=>`<a href="${esc(filterUrl(s,{[k]:k==='min'||k==='budget'?null:'',page:1}))}" aria-label="Remove ${esc(filterNames[k]||k)} filter ${esc(v)}">${esc(({min:'From $',budget:'Up to $',q:'Search: ',availability:'Stock: '})[k]||'')}${esc(k==='collection'?(inventory.collections.find(c=>c.handle===v)?.title||v):k==='availability'?(v==='available'?'Available':'Sold out'):v)} ×</a>`).join('')}${active.length?'<a href="collection.html">Clear all</a>':''}</div><div class="results-line"><p id="results-count" aria-live="polite">${found.length?`${start+1}–${Math.min(start+24,found.length)} of ${found.length}`:'0'} ${found.length===1?'piece':'pieces'}${found.length!==PRODUCTS.length?` · ${PRODUCTS.length} in the full catalog`:''}</p><a href="shortlist.html">Your shortlist ${icon('heart')}</a></div><div id="products" class="product-grid">${shown.length?shown.map(productCard).join(''):`<div class="empty"><h2>No pieces match those filters.</h2><p>Try a broader search or remove a filter. The gallery’s selection changes.</p><a class="button red" href="collection.html">Browse all inventory</a></div>`}</div>${pages>1?`<nav class="pagination" aria-label="Inventory pages">${pageNo>1?`<a href="${esc(filterUrl(s,{page:pageNo-1}))}" aria-label="Previous page">←</a>`:''}${Array.from({length:pages},(_,i)=>i+1).filter(n=>n===1||n===pages||Math.abs(n-pageNo)<3).map((n,i,a)=>(i&&n-a[i-1]>1?'<span aria-hidden="true">…</span>':'')+`<a href="${esc(filterUrl(s,{page:n}))}" ${n===pageNo?'aria-current="page"':''} aria-label="Page ${n}">${n}</a>`).join('')}${pageNo<pages?`<a href="${esc(filterUrl(s,{page:pageNo+1}))}" aria-label="Next page">→</a>`:''}</nav>`:''}`;}
+function removeCatalogFilterUrl(s,key){if(key==='q')return filterUrl(s,{q:'',sort:s.sort==='relevance'?'featured':s.sort,page:1});return filterUrl(s,{[key]:key==='min'||key==='budget'?null:'',page:1});}
+function catalogEmptyState(s){const hasFilters=catalogFilterCount(s)>0;if(s.q){const clearSearch=removeCatalogFilterUrl(s,'q');return `<div class="empty catalog-empty"><p class="eyebrow">Nothing found</p><h2>No matches for “${esc(s.q)}”</h2><p>${hasFilters?'The search may be right, but the other filters are narrowing the results. Clear only the search to keep those filters, or start over.':'Try fewer words, a maker’s name, or the item number. Punctuation, “couch,” and “night stand” are all okay.'}</p><div class="catalog-empty-actions"><a class="button red" href="${esc(clearSearch)}">${hasFilters?'Clear search, keep filters':'Browse all inventory'}</a>${hasFilters?'<a class="button outline" href="collection.html">Clear everything</a>':''}</div></div>`;}return `<div class="empty catalog-empty"><p class="eyebrow">No pieces found</p><h2>No pieces match these filters.</h2><p>Remove a filter to see more of the current catalog.</p><a class="button red" href="collection.html">Clear all filters</a></div>`;}
+function catalogResults(s){const found=filterProducts(PRODUCTS,s),pages=Math.max(1,Math.ceil(found.length/24)),pageNo=Math.min(s.page,pages),start=(pageNo-1)*24,shown=found.slice(start,start+24);const active=Object.entries(s).filter(([k,v])=>['q','collection','category','type','brand','availability','min','budget'].includes(k)&&v!==''&&v!==null);return `<div class="active-filters">${active.map(([k,v])=>`<a href="${esc(removeCatalogFilterUrl(s,k))}" aria-label="Remove ${esc(filterNames[k]||k)} filter ${esc(v)}">${esc(({min:'From $',budget:'Up to $',q:'Search: ',availability:'Stock: '})[k]||'')}${esc(k==='collection'?(inventory.collections.find(c=>c.handle===v)?.title||v):k==='availability'?(v==='available'?'Available':'Sold out'):v)} ×</a>`).join('')}${active.length?'<a href="collection.html">Clear all</a>':''}</div><div class="results-line"><p id="results-count" aria-live="polite">${found.length?`${start+1}–${Math.min(start+24,found.length)} of ${found.length}`:'0'} ${found.length===1?'piece':'pieces'}${found.length!==PRODUCTS.length?` · ${PRODUCTS.length} in the full catalog`:''}</p><a href="shortlist.html">Your shortlist ${icon('heart')}</a></div><div id="products" class="product-grid">${shown.length?shown.map(productCard).join(''):catalogEmptyState(s)}</div>${pages>1?`<nav class="pagination" aria-label="Inventory pages">${pageNo>1?`<a href="${esc(filterUrl(s,{page:pageNo-1}))}" aria-label="Previous page">←</a>`:''}${Array.from({length:pages},(_,i)=>i+1).filter(n=>n===1||n===pages||Math.abs(n-pageNo)<3).map((n,i,a)=>(i&&n-a[i-1]>1?'<span aria-hidden="true">…</span>':'')+`<a href="${esc(filterUrl(s,{page:n}))}" ${n===pageNo?'aria-current="page"':''} aria-label="Page ${n}">${n}</a>`).join('')}${pageNo<pages?`<a href="${esc(filterUrl(s,{page:pageNo+1}))}" aria-label="Next page">→</a>`:''}</nav>`:''}`;}
 function relatedProducts(p){const items=PRODUCTS.filter(x=>x.id!==p.id&&x.available&&(x.sourceProductType===p.sourceProductType||x.collections.some(c=>p.collections.includes(c)&&!['all','new-items'].includes(c)))).slice(0,4);return items.length?`<section class="related-products"><div class="section-head"><div><p class="eyebrow">Keep a good thing going</p><h2>You might also love.</h2></div><a class="text-link" href="collection.html">All finds ↗</a></div><div class="product-grid">${items.map(productCard).join('')}</div></section>`:'';}
 function recentlyViewed(){const items=recent.map(h=>PRODUCTS.find(p=>p.handle===h)).filter(p=>p&&p.handle!==productHandle).slice(0,4);return items.length?`<section class="related-products recent-products"><div class="section-head"><div><p class="eyebrow">A second look</p><h2>Recently viewed.</h2></div></div><div class="product-grid">${items.map(productCard).join('')}</div></section>`:'';}
 function variantPrice(v){return `${money(v.price)}${v.compareAtPrice>v.price?` <span class="previous-price"><span class="sr-only">Store-listed regular price: </span><s>${money(v.compareAtPrice)}</s></span>`:''}`;}
@@ -482,9 +591,132 @@ function moveArrivalRail(direction){
  if(!track)return;
  track.scrollTo({left:arrivalRailTarget(track,direction),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
 }
-function refreshHomeMain(){const main=$('#main'),focus=captureFocusState(main),query=$('#home-search')?.value,railPosition=$('#arrival-track')?.scrollLeft;main.outerHTML=home();refreshQuickAddConfirmations($('#main'));if(query!==undefined&&$('#home-search'))$('#home-search').value=query;if(railPosition!==undefined&&$('#arrival-track'))$('#arrival-track').scrollLeft=railPosition;setupArrivalRail();restoreFocusState(focus,$('#main'));}
+function refreshHomeMain(){
+ // Inventory can finish loading while someone is zooming an archive print or
+ // typing. Preserve those nodes (including their focus, selection and pixels).
+ const main=$('#main'),focus=captureFocusState(main),railPosition=$('#arrival-track')?.scrollLeft;
+ const next=document.createElement('template');
+ next.innerHTML=home();
+ for(const selector of ['.gallery-discovery','.light-chapter .chapter-shop','.form-main','.form-side','.color-chapter .chapter-shop']){
+  const current=$(selector,main),replacement=$(selector,next.content);
+  if(current&&replacement)current.replaceWith(replacement);
+ }
+ refreshQuickAddConfirmations(main);
+ if(railPosition!==undefined&&$('#arrival-track'))$('#arrival-track').scrollLeft=railPosition;
+ setupArrivalRail();
+ refreshNook();
+ if(!$('#shop-matches').hidden)previewHomeSearch($('#home-search'));
+ if(!main.contains(document.activeElement))restoreFocusState(focus,main);
+}
 function refreshCatalogResults(){const box=$('#catalog-results'),focus=captureFocusState(box);box.innerHTML=catalogResults(filterState());refreshQuickAddConfirmations(box);restoreFocusState(focus,box);}
 // INTERACTION STATE END
+function rememberNook(selection){
+ if(!selection)return;
+ nookHandles=selection.pieces.map(p=>p.handle);
+ try{window.sessionStorage.setItem(nookKey,JSON.stringify(nookHandles));}catch{}
+}
+function updateNookSave(selection=nookSelection(PRODUCTS,nookHandles)){
+ const button=$('#nook-save');
+ if(!button||!selection)return;
+ button.disabled=selection.pieces.every(p=>saved.has(p.handle));
+ $('span',button).textContent=button.disabled?'All three saved':'Save all three';
+}
+function refreshNook(){
+ const box=$('#reading-nook'),selection=nookSelection(PRODUCTS,nookHandles);
+ const changed=selection&&nookHandles.some((handle,i)=>selection.pieces[i].handle!==handle);
+ const jump=$('#nook-jump');
+ box.hidden=jump.hidden=!selection;
+ box.innerHTML=readingNook(selection);
+ if(changed)toast('The selection changed. We replaced a piece that’s no longer available.');
+ rememberNook(selection);
+}
+if(page==='index.html'){
+ const galleryIndex=$('.gallery-index');
+ const featureButtons=$$('button',galleryIndex);
+ function showFeature(active){
+  for(const button of featureButtons){
+   button.setAttribute('aria-pressed',String(button===active));
+   document.getElementById(button.getAttribute('aria-controls')).hidden=button!==active;
+  }
+ }
+ galleryIndex.hidden=false;
+ showFeature(featureButtons[0]);
+ galleryIndex.addEventListener('click',event=>{
+  const button=event.target.closest('button');
+  if(button)showFeature(button);
+ });
+ const nook=$('#reading-nook');
+ $('#nook-jump').addEventListener('click',event=>{
+  if(event.metaKey||event.ctrlKey||event.altKey||event.shiftKey)return;
+  event.preventDefault();
+  nook.focus({preventScroll:true});
+  nook.scrollIntoView({block:'start'});
+ });
+ rememberNook(nookSelection(PRODUCTS,nookHandles));
+ nook.addEventListener('click',event=>{
+  const button=event.target.closest('button');
+  if(!button||button.disabled)return;
+  const selection=nookSelection(PRODUCTS,nookHandles);
+  if(!selection){refreshNook();return;}
+  const {pieces,groups}=selection;
+  if(button.hasAttribute('data-switch-piece')){
+   const i=Number(button.dataset.switchPiece),group=groups[i];
+   const next=group[(group.indexOf(pieces[i])+Number(button.dataset.direction)+group.length)%group.length];
+   pieces[i]=next;
+   rememberNook(selection);
+   const total=money(pieces.reduce((sum,p)=>sum+p.variants[0].priceCents,0)/100);
+   const card=button.closest('.nook-piece');
+   const template=document.createElement('template');
+   template.innerHTML=nookCard(selection,i);
+   for(const selector of ['.nook-photo','.nook-name'])$(selector,card).replaceWith($(selector,template.content));
+   card.dataset.nookHandle=next.handle;
+   $('.nook-total strong',nook).textContent=total;
+   $('.nook-status',nook).textContent=next.displayTitle+', '+money(next.variants[0].priceCents/100)+'. Subtotal '+total+'.';
+   updateNookSave(selection);
+  }else if(button.id==='nook-save'){
+   pieces.forEach(p=>saved.add(p.handle));
+   try{localStorage.setItem(favoritesStorageKey,JSON.stringify([...saved]));}catch{storageWorks=false;}
+   updateFavorites();
+   toast(storageWorks?'All three saved to your shortlist.':'Saved for this visit. Browser storage is unavailable.');
+   $('.nook-status',nook).textContent=storageWorks?'All three pieces are on your shortlist.':'Saved for this visit. Browser storage is unavailable.';
+   $('#nook-view').focus({preventScroll:true});
+  }else if(button.id==='nook-share'){
+   const url=new URL('shortlist.html',document.baseURI);
+   url.searchParams.set('items',pieces.map(p=>p.id).join(','));
+   copyLink(url.href,'Link to these three pieces copied.');
+  }
+ });
+}
+
+// Real suggestion links allow Tab to a piece or Enter to submit the search.
+function previewHomeSearch(input){
+ const box=$('#shop-matches'),term=input.value.trim();
+ if(term.length<2){box.hidden=true;return;}
+ const query=filterState(new URLSearchParams({q:term}));
+ const pieces=filterProducts(PRODUCTS,query).filter(piece=>piece.available&&piece.images.length&&!isGiftCard(piece)).slice(0,3);
+ if(!pieces.length){box.hidden=true;return;}
+ const list=$('.match-pieces',box);
+ list.innerHTML=pieces.map(piece=>`<a href="${productHref(piece)}">
+   ${productPhoto(piece,0,{width:84,height:84,loading:'eager',alt:''})}
+   <span>${esc(piece.displayTitle)}<strong>${esc(priceText(piece))}</strong></span>
+   ${icon('arrow')}</a>`).join('');
+ box.hidden=false;
+ $('[role="status"]',box).textContent=`${pieces.length} quick ${pieces.length===1?'match':'matches'} for “${term}”`;
+}
+if(page==='index.html'){
+ const matches=$('#shop-matches'),input=$('#home-search');
+ const dismiss=()=>{matches.hidden=true;input.focus({preventScroll:true});};
+ input.addEventListener('input',event=>{if(!event.isComposing)previewHomeSearch(input);});
+ input.addEventListener('compositionend',()=>previewHomeSearch(input));
+ input.addEventListener('click',()=>{if(matches.hidden)previewHomeSearch(input);});
+ $('[data-dismiss-matches]').addEventListener('click',dismiss);
+ document.addEventListener('keydown',event=>{
+  if(matches.hidden||!event.target.closest('.finder-form,#shop-matches'))return;
+  if(event.key==='Escape'){event.preventDefault();dismiss();}
+  if(event.key==='ArrowDown'&&event.target===input){event.preventDefault();$('a',matches)?.focus();}
+ });
+}
+
 function updatePhotoDisplayScale() {
  document.documentElement.style.setProperty('--photo-display-density', String(window.devicePixelRatio || 1));
  const stage = document.querySelector('.photo-dialog[open] .photo-dialog-stage');
@@ -534,7 +766,7 @@ function syncStoredFavorites(raw){try{const parsed=raw===null?[]:JSON.parse(raw)
 window.addEventListener('storage',event=>{if(event.storageArea&&event.storageArea!==localStorage)return;if(event.key===cartStorageKey)syncStoredCart(event.newValue);else if(event.key===favoritesStorageKey)syncStoredFavorites(event.newValue);else if(event.key===null){syncStoredCart(null);syncStoredFavorites(null);}});
 // CROSS-TAB STATE END
 const updateFavoritesBase=updateFavorites;
-updateFavorites=function updateFavoritesWithPlanner(){updateFavoritesBase();if(page==='planner.html')window.KIGBPlanner?.refresh();};
+updateFavorites=function updateFavoritesWithPlanner(){updateFavoritesBase();if(page==='index.html')updateNookSave();if(page==='planner.html')window.KIGBPlanner?.refresh();};
 let copyFallbackReturnFocus=null;
 function dismissCopyFallback(){const box=$('#copy-link-fallback'),target=copyFallbackReturnFocus;copyFallbackReturnFocus=null;if(box)box.remove();if(target?.isConnected)focusElement(target);}
 function showCopyFallback(value,trigger=document.activeElement,title='Copy this text',message='Select and copy the text shown.'){let box=$('#copy-link-fallback');copyFallbackReturnFocus=trigger&&trigger!==document.body?trigger:copyFallbackReturnFocus;if(!box){box=document.createElement('div');box.id='copy-link-fallback';box.className='copy-fallback';box.setAttribute('role','region');box.setAttribute('aria-labelledby','copy-fallback-title');box.innerHTML='<strong id="copy-fallback-title"></strong><label class="sr-only" for="share-link-text">Text to copy</label><textarea id="share-link-text" readonly></textarea><button type="button" data-dismiss-copy>Done</button>';document.body.append(box);}box.querySelector('#copy-fallback-title').textContent=title;const text=box.querySelector('textarea');text.value=value;text.focus();text.select();toast(message);return box;}
@@ -577,7 +809,7 @@ document.addEventListener('keydown',event=>{
  track.scrollTo({left:target,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
 });
 document.addEventListener('click',e=>{const t=e.target.closest('button,a');if(!t)return;if(t.hasAttribute('data-menu')){setNavigationOpen(t.getAttribute('aria-expanded')!=='true');}if(t.hasAttribute('data-close'))t.closest('dialog').close();if(t.hasAttribute('data-open-filters'))$('#filter-dialog').showModal();if(t.hasAttribute('data-product')){e.preventDefault();const p=PRODUCTS.find(p=>p.handle===t.dataset.product);if(p)location.href=new URL(productHref(p),document.baseURI).href;}if(t.hasAttribute('data-save')){const h=t.dataset.save;saved.has(h)?saved.delete(h):saved.add(h);try{localStorage.setItem(favoritesStorageKey,JSON.stringify([...saved]));}catch{storageWorks=false;}updateFavorites();toast(saved.has(h)?(storageWorks?'Saved to your shortlist.':'Saved for this visit. Browser storage is unavailable.'):'Removed from your shortlist.');}if(t.hasAttribute('data-photo'))selectProductPhoto(Number(t.dataset.photo));if(t.hasAttribute('data-zoom'))$('#photo-dialog').showModal();if(t.hasAttribute('data-share-list'))shareShortlist(t);else if(t.hasAttribute('data-share-piece'))copyLink(new URL(productHref(PRODUCTS.find(p=>p.handle===t.dataset.sharePiece)),document.baseURI).href);if(t.hasAttribute('data-copy-inquiry'))copyLink(shortlistInquiry(shortlistItems()),'Inquiry copied. Paste it into your email app.');if(t.hasAttribute('data-dismiss-copy'))t.closest('.copy-fallback').remove();if(t.hasAttribute('data-remove')||t.hasAttribute('data-quantity')){const id=t.dataset.remove||t.dataset.quantity,line=cartLines.find(l=>l.variantId===id);if(line){try{cartLines=window.KIGBCommerce.updateLine(cartLines,id,t.hasAttribute('data-remove')?0:Math.min(250,line.quantity+Number(t.dataset.delta)));renderCart();}catch(error){toast(error.message);}}}if(t.hasAttribute('data-quick-add')){const p=PRODUCTS.find(p=>p.handle===t.dataset.quickAdd),v=p?.variants.find(v=>v.available);if(p&&v){try{cartLines=window.KIGBCommerce.addLine(cartLines,{variantId:v.id,quantity:1,productHandle:p.handle,productTitle:p.title,variantTitle:v.title==='Default Title'?'':v.title,priceCents:v.priceCents,compareAtPriceCents:v.compareAtPriceCents,imageUrl:p.image,onlineStoreUrl:p.productUrl,available:v.available,currencyCode:'USD'});persistCart();showQuickAddConfirmation(t);toast('Added to your bag. Open the bag to review or checkout.');}catch(error){toast(error.message);}}}if(t.hasAttribute('data-checkout'))checkout();});
-document.addEventListener('submit',e=>{if(['desktop-filters','mobile-filters','catalog-search-form'].includes(e.target.id)){e.preventDefault();navigateFilters(e.target);}if(e.target.id==='add-to-cart'){e.preventDefault();const p=PRODUCTS.find(p=>p.handle===e.target.dataset.handle),f=new FormData(e.target),v=p.variants.find(v=>v.id===f.get('variant'));if(!v?.available){toast('This option is no longer available.');return;}try{cartLines=window.KIGBCommerce.addLine(cartLines,{variantId:String(v.id),quantity:Number(f.get('quantity')),productHandle:p.handle,productTitle:p.title,variantTitle:v.title==='Default Title'?'':v.title,priceCents:v.priceCents,compareAtPriceCents:v.compareAtPriceCents,imageUrl:p.image,onlineStoreUrl:p.productUrl,available:v.available,currencyCode:'USD'});persistCart();$('#add-confirmation').hidden=false;$('#add-confirmation').innerHTML=`Added to your bag. <a href="cart.html">Review your bag & checkout →</a>`;toast(storageWorks?'Added to your shopping bag.':'Added for this visit. Browser storage is unavailable.');}catch(error){toast(error.message);}}});
+document.addEventListener('submit',e=>{if(['desktop-filters','mobile-filters','catalog-search-form'].includes(e.target.id)){e.preventDefault();navigateFilters(e.target);}if(e.target.id==='add-to-cart'){e.preventDefault();const p=PRODUCTS.find(p=>p.handle===e.target.dataset.handle),f=new FormData(e.target),v=p.variants.find(v=>v.id===f.get('variant'));if(!v?.available){toast('This option is no longer available.');return;}try{cartLines=window.KIGBCommerce.addLine(cartLines,{variantId:String(v.id),quantity:Number(f.get('quantity')),productHandle:p.handle,productTitle:p.title,variantTitle:v.title==='Default Title'?'':v.title,priceCents:v.priceCents,compareAtPriceCents:v.compareAtPriceCents,imageUrl:p.image,onlineStoreUrl:p.productUrl,available:v.available,currencyCode:'USD'});persistCart();const quick=$('.phone-purchase button');if(quick){const wasFocused=quick===document.activeElement;quick.outerHTML=`<a class="button" href="cart.html">View bag ${icon('arrow')}</a>`;if(wasFocused)focusElement($('.phone-purchase a'));}$('#add-confirmation').hidden=false;$('#add-confirmation').innerHTML=`Added to your bag. <a href="cart.html">Review your bag & checkout →</a>`;toast(storageWorks?'Added to your shopping bag.':'Added for this visit. Browser storage is unavailable.');}catch(error){toast(error.message);}}});
 document.addEventListener('click',event=>{
  const open=event.target.closest?.('[data-photo-open]');
  if(open){openProductPhoto(open.dataset.photoOpen,open);return;}

@@ -807,7 +807,7 @@ test('clicked product and archive photographs enlarge at mobile and desktop size
   }
 });
 
-test('all eleven gallery archive thumbnails and enlargements use the same largest local file', async ({ page }) => {
+test('all thirteen gallery archive thumbnails and enlargements use the same largest local file', async ({ page }) => {
   const largestFiles = new Map([
     ['crystal-chandelier-prisms.webp', [1448, 1086]],
     ['murano-overview-v2-1280.webp', [1280, 1280]],
@@ -819,12 +819,16 @@ test('all eleven gallery archive thumbnails and enlargements use the same larges
     ['gallery-showroom-v2-1135.webp', [1135, 596]],
   ]);
   const seenLargestFiles = new Set();
-  for (const [pathname, expectedCount] of [['/index.html', 7], ['/story.html', 4]]) {
+  for (const [pathname, expectedCount] of [['/index.html', 9], ['/story.html', 4]]) {
     await page.goto(pathname, { waitUntil: 'load' });
     if (pathname === '/index.html') {
-      const portrait = page.locator('.affection-hero [data-archive-photo] img');
+      const portrait = page.locator('.affection-hero .window-seat [data-archive-photo] img');
       await expect(portrait).toHaveAttribute('src', 'assets/editorial/cat-meets-eames.webp');
       await expect(portrait).toHaveAttribute('fetchpriority', 'high');
+      await expect(page.locator('.affection-hero').getByRole('link', { name: 'Shop lighting' }))
+        .toHaveAttribute('href', 'collection.html?category=Lighting');
+      await expect(page.locator('.affection-hero').getByRole('link', { name: 'Shop art' }))
+        .toHaveAttribute('href', 'collection.html?collection=art');
       await expect(page.locator('.affection-hero').getByRole('link', { name: 'Shop seating' }))
         .toHaveAttribute('href', 'collection.html?collection=seating');
     }
@@ -832,6 +836,8 @@ test('all eleven gallery archive thumbnails and enlargements use the same larges
     await expect(links).toHaveCount(expectedCount);
     for (let index = 0; index < expectedCount; index += 1) {
       const link = links.nth(index);
+      const feature = await link.evaluate(el => el.closest('section[id^="feature-"]')?.id);
+      if (feature) await page.locator('.gallery-index button[aria-controls="' + feature + '"]').click();
       const href = await link.getAttribute('href');
       const expected = new URL(href, page.url()).href;
       const fileName = decodeURIComponent(new URL(expected).pathname.split('/').pop());
@@ -1131,7 +1137,7 @@ test('Owner Studio keeps a product form intact after a rejected photo URL and sa
   await page.goto('/studio.html', { waitUntil: 'load' });
   await signInToStudio(page);
   await page.locator('[data-studio-tab="inventory"]').click();
-  await page.locator('#studio-product-search').fill(studioProduct.itemNumber);
+  await page.locator('#studio-product-search').fill(studioProduct.itemNumber.replace(/[^a-z0-9]/gi, ''));
   await page.waitForTimeout(250);
   let editor = page.locator(`[data-product-handle="${studioProduct.handle}"]`);
   await editor.locator('summary').click();
@@ -1157,6 +1163,57 @@ test('Owner Studio keeps a product form intact after a rejected photo URL and sa
   await expect(editor.locator('[name="title"]')).toHaveValue('Recovered product edit');
   await expect(editor.locator('[name="price"]')).toHaveValue('321.09');
   await expect(editor.locator('[name="imageUrl"]')).toHaveValue('assets/brand-original.png');
+});
+
+test('Owner Studio inventory finder searches saved titles, filters by status, and keeps the active editor open', async ({ page }) => {
+  expect(studioProduct, 'fixture needs an available non-gift product with an item number').toBeTruthy();
+  const savedTitle = 'Inventory finder browser QA';
+  await page.goto('/studio.html', { waitUntil: 'load' });
+  await signInToStudio(page);
+  await page.locator('[data-studio-tab="inventory"]').click();
+
+  await page.locator('#studio-product-search').fill(studioProduct.itemNumber);
+  await expect(page.locator('.studio-inventory-summary')).toContainText(`1 of ${inventory.products.length} listings`);
+  let editor = page.locator(`[data-product-handle="${studioProduct.handle}"]`);
+  await editor.locator('summary').click();
+  await editor.locator('[name="title"]').fill(savedTitle);
+  await editor.locator('[name="available"]').selectOption('false');
+  await editor.locator('button[type="submit"]').click();
+  await expect(page.locator('.studio-message')).toContainText('Practice listing saved.');
+  await expect(editor).toHaveAttribute('open', '');
+  await expect(editor.locator('[name="title"]')).toHaveValue(savedTitle);
+
+  await page.locator('#studio-product-search').fill(savedTitle);
+  await page.locator('#studio-product-status').selectOption('unavailable');
+  await expect(page.locator('.studio-inventory-summary')).toContainText(`1 of ${inventory.products.length} listings`);
+  await expect(page.locator(`[data-product-handle="${studioProduct.handle}"]`)).toBeVisible();
+  await page.locator('#studio-product-status').selectOption('edited');
+  await expect(page.locator(`[data-product-handle="${studioProduct.handle}"]`)).toBeVisible();
+
+  await page.reload({ waitUntil: 'load' });
+  await page.locator('#studio-product-search').fill(savedTitle);
+  await expect(page.locator(`[data-product-handle="${studioProduct.handle}"]`)).toBeVisible();
+  await page.locator('#studio-product-status').selectOption('edited');
+  editor = page.locator(`[data-product-handle="${studioProduct.handle}"]`);
+  await editor.locator('summary').click();
+  await expect(editor.locator('[name="title"]')).toHaveValue(savedTitle);
+  await expect(editor.locator('[name="available"]')).toHaveValue('false');
+  expect(await auditPage(page)).toEqual([]);
+
+  if (proofRoot) {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await captureProof(page, 'owner-inventory-finder-desktop.png');
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(await auditPage(page)).toEqual([]);
+  if (proofRoot) await captureProof(page, 'owner-inventory-finder-mobile.png');
+
+  await page.locator('#studio-product-search').fill('definitely-no-such-owner-listing');
+  await expect(page.locator('.studio-inventory-empty')).toContainText('No listings match.');
+  await page.locator('.studio-inventory-empty [data-clear-inventory-filters]').click();
+  await expect(page.locator('#studio-product-search')).toHaveValue('');
+  await expect(page.locator('#studio-product-status')).toHaveValue('all');
+  await expect(page.locator('.studio-inventory-summary')).toContainText(`${inventory.products.length} listings`);
 });
 
 test('Owner Studio keeps a selected custom photo through blocked navigation and native validation', async ({ page }) => {
@@ -1671,4 +1728,87 @@ test('a consignment inquiry typed during startup stays in its form and off the U
   await expect(page.locator('#email-body')).toHaveValue(/Oak chair/);
   await expect(page.locator('#email-body')).toHaveValue(/One mark on the back/);
   await expect(page).toHaveURL(/consign\.html$/);
+});
+
+test('home search previews open real pieces and preserve the normal search on dismissal', async ({ page }) => {
+  await page.goto('/index.html');
+  const item = inventory.products.find(p => p.available && p.images.length && p.itemNumber?.length > 1 && !/gift ?card/i.test(p.title));
+  test.skip(!item, 'No photographed listing with a searchable item number');
+  const input = page.locator('#home-search');
+  await input.fill(item.itemNumber);
+  const suggestions = page.locator('#shop-matches');
+  await expect(suggestions).toBeVisible();
+  await expect(suggestions.locator('a').first()).toHaveAttribute('href', 'products/' + item.handle + '/');
+  await input.press('ArrowDown');
+  await expect(suggestions.locator('a').first()).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(suggestions).toBeHidden();
+  await expect(input).toBeFocused();
+  await expect(input).toHaveValue(item.itemNumber);
+  await input.press('Enter');
+  await expect(page).toHaveURL(/collection\.html\?q=/);
+  expect(new URL(page.url()).searchParams.get('q')).toBe(item.itemNumber);
+});
+
+test('reading nook swaps one listing, totals cents, saves, shares, and handles missing inventory', async ({ page, context }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/index.html');
+  await page.waitForFunction(() => typeof nookSelection==='function');
+  const box = page.locator('#reading-nook');
+  if (await box.isHidden()) {
+    await expect(page.locator('#nook-jump')).toBeHidden();
+    expect(await page.evaluate(() => nookSelection(PRODUCTS,[]))).toBeNull();
+    return;
+  }
+  await page.locator('#nook-jump').click();
+  await expect(box).toBeInViewport();
+  const handles = () => box.locator('[data-nook-handle]').evaluateAll(cards => cards.map(c => c.dataset.nookHandle));
+  const before = await handles();
+  expect(new Set(before).size).toBe(3);
+  const next = box.locator('[data-direction="1"]').first();
+  if (await next.count()) {
+    await next.click();
+    await expect(next).toBeFocused();
+    expect((await handles()).filter((h,i)=>h!==before[i])).toHaveLength(1);
+  }
+  const after = await handles();
+  const pieces = after.map(handle => inventory.products.find(p => p.handle === handle));
+  const cents = pieces.reduce((sum,p) => sum+p.variants[0].priceCents,0);
+  expect(Math.round(Number((await box.locator('.nook-total strong').innerText()).replace(/[$,]/g,''))*100)).toBe(cents);
+  await page.locator('#nook-save').click();
+  await expect(page.locator('#nook-save')).toBeDisabled();
+  await page.reload();
+  await expect(page.locator('#nook-save')).toBeDisabled();
+  expect(await handles()).toEqual(after);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('kigb-favorites')).sort())).toEqual([...after].sort());
+  await context.grantPermissions(['clipboard-read','clipboard-write']);
+  await page.locator('#nook-share').click();
+  const link = await page.evaluate(() => navigator.clipboard.readText());
+  expect(new URL(link).searchParams.get('items').split(',')).toEqual(pieces.map(p=>p.id.toString()));
+  expect(new URL(link).pathname).toBe('/shortlist.html');
+  await page.evaluate(() => {
+    const selected = new Set(nookHandles);
+    PRODUCTS = PRODUCTS.map(p => selected.has(p.handle) ? {...p,available:false} : p);
+    refreshHomeMain();
+  });
+  expect((await handles()).filter(h => after.includes(h))).toHaveLength(0);
+  await page.evaluate(() => { PRODUCTS=[];refreshHomeMain(); });
+  await expect(box).toBeHidden();
+  await expect(page.locator('#nook-jump')).toBeHidden();
+  await page.goto(link);
+  await expect(page.locator('.compare-table thead th')).toHaveCount(4);
+});
+
+test('phone product action adds the displayed item once and opens the same bag', async ({ page }) => {
+  const item = inventory.products.find(p=>p.available && p.variants.length===1 && !/gift.?card/i.test(p.title));
+  test.skip(!item, 'No single-variant listing available');
+  await page.setViewportSize({width:320,height:760});
+  await page.goto('/products/' + item.handle + '/');
+  const bar = page.locator('.phone-purchase');
+  await expect(bar.locator('button')).toBeInViewport();
+  await bar.locator('button').click();
+  await expect(bar.locator('a')).toHaveAttribute('href','cart.html');
+  await bar.locator('a').click();
+  await expect(page.locator('.cart-line')).toHaveCount(1);
+  await expect(page.locator('.cart-line').first().locator('a').first()).toHaveAttribute('href', 'products/' + item.handle + '/');
 });
