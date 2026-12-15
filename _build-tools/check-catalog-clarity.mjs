@@ -532,14 +532,16 @@ for (const filename of htmlFiles) {
     }
   }
 
-  for (const match of html.matchAll(/<a\b([^>]*)data-archive-photo([^>]*)>([\s\S]*?)<\/a>/gi)) {
+  const archivePairs = [...html.matchAll(/<a class="archive-item"([^>]*)>(<img\b[^>]*>)<\/a>\s*<a class="photo-expand"([^>]*data-archive-photo[^>]*)>/gi)];
+  assert.equal(archivePairs.length, (html.match(/\bdata-archive-photo\b/g)||[]).length, `${route}: every archive viewer must be a separate circle beside an item link`);
+  for (const match of archivePairs) {
     archiveViewerReferences++;
-    const attributes = parseAttributes(`<a ${match[1]} data-archive-photo ${match[2]}>`);
-    const href = attributes.get('href');
+    const item = parseAttributes(`<a ${match[1]}>`).get('href');
+    assert.ok(item && !item.startsWith('assets/'), `${route}: picture must link to an information page`);
+    const href = parseAttributes(`<a ${match[3]}>`).get('href');
     assert.ok(href && !/^https?:/i.test(href), `${route}: archive viewer bypasses the local photograph set`);
     const full = inspectFile(href, `${route} archive viewer`);
-    const imageTag = match[3].match(/<img\b[^>]*>/i)?.[0];
-    assert.ok(imageTag, `${route}: archive viewer link does not contain a photograph`);
+    const imageTag = match[2];
     const imageAttributes = parseAttributes(imageTag);
     const shown = inspectFile(imageAttributes.get('src'), `${route} archive viewer image`);
     assert.ok(!imageAttributes.has('srcset'), `${route}: archive thumbnail can negotiate down from its exact best file`);

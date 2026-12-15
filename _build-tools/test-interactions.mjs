@@ -217,10 +217,12 @@ function bootStorage(values, throwingKeys = new Set(), productHandle = '') {
 {
   const run = bootStorage({}, new Set(), product.handle);
   const markup = run('productWithPlanner()');
-  assert.match(markup, /data-photo-open="sharp"[^>]+aria-haspopup="dialog" aria-controls="photo-dialog"/,
-    'the main photograph identifies its enlargement dialog');
-  assert.match(markup, /data-photo-open="sharp"[^>]+aria-haspopup="dialog" aria-controls="photo-dialog"[^>]*>Enlarge photo</,
-    'the text enlargement control opens the same gallery view as the main photograph');
+  assert.match(markup, /class="piece-info-link" href="[^"]+#piece-details"[^>]*><img[^>]+id="main-product-image"/,
+    'the product photo links to the item details');
+  assert.match(markup, /<button type="button" class="photo-expand" data-photo-open="sharp"[^>]+aria-haspopup="dialog" aria-controls="photo-dialog"/,
+    'the corner button identifies the photo viewer');
+  assert.equal((markup.match(/data-photo-open=/g)||[]).length,1,
+    'only the circular button opens the product viewer');
   assert.doesNotMatch(markup, /data-photo-open="original"/,
     'the store photograph is not the default enlargement path');
   assert.match(markup, /data-photo-version="original">View store photo<\/button>/,

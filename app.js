@@ -70,12 +70,18 @@ function footer(){return `<footer class="site-footer"><div class="footer-grid"><
   </div>
   <address class="footer-contact"><a href="tel:+18174819754">817-481-9754</a><a href="mailto:info@kissitgoodbuy.net">info@kissitgoodbuy.net</a></address>
 </section><div><h3>Shop</h3><a href="collection.html">Shop all inventory</a><a href="collection.html?collection=new-items&amp;sort=newest">New arrivals</a><a href="shortlist.html">Your shortlist</a><a href="cart.html">Your shopping bag</a><a href="${urls.account}">Customer account ↗</a></div><div><h3>Consign &amp; connect</h3><a href="consign.html">How to consign</a><a href="${urls.portal}">Consignor account ↗</a><a href="story.html">The gallery’s story</a><a href="${urls.facebook}" target="_blank" rel="noopener">Facebook ↗</a><a href="${urls.tiktok}" target="_blank" rel="noopener">TikTok ↗</a></div><div><h3>Visit the gallery</h3><a href="${urls.maps}" target="_blank" rel="noopener">201 East Franklin Street<br>Grapevine, TX 76051 ↗</a><p class="footer-hours"><span>Tue–Sat <b>10:30–6</b></span><span>Sunday <b>12–5</b></span><span>Monday <b>closed</b></span></p><a href="visit.html">Plan your visit</a><a href="${urls.reviews}" target="_blank" rel="noopener">Read customer reviews ↗</a></div></div><div class="newsletter-block"><div><h3>New arrivals by email</h3><p>Get the latest finds and news from the gallery.</p></div><form class="newsletter-form" method="post" action="https://kissitgoodbuy.net/contact#newsletter-form-sections--20243435815149__footer"><input type="hidden" name="form_type" value="customer"><input type="hidden" name="utf8" value="✓"><input type="hidden" name="contact[tags]" value="newsletter"><label class="sr-only" for="newsletter-email">Email address</label><input id="newsletter-email" type="email" name="contact[email]" autocomplete="email" placeholder="Your email address" required><button class="button red" type="submit" disabled>Subscribe ↗</button><small>You’ll continue to the store’s website to confirm your subscription.</small><noscript><a href="${urls.newsletter}">Join the email list on the store’s website ↗</a></noscript></form></div><div class="footer-policies"><a href="https://kissitgoodbuy.net/policies/shipping-policy">Pickup & transport ↗</a><a href="https://kissitgoodbuy.net/policies/refund-policy">Returns ↗</a><a href="https://kissitgoodbuy.net/policies/privacy-policy">Privacy ↗</a><a href="https://kissitgoodbuy.net/policies/terms-of-service">Terms ↗</a></div><div class="footer-bottom"><a class="cleargrain-credit" href="https://cleargraindocs.com/built/kiss-it-goodbuy" style="display:inline-flex;align-items:center;gap:.4rem"><img src="assets/brand-cleargrain-mark.png" alt="" width="20" height="20" style="display:block;width:20px;height:20px;flex:0 0 20px"><span>Built by Cleargrain</span></a></div></footer>`;}
-function productCard(p,{result=false}={}){return `<article class="product"><a ${result?'id="find-'+esc(p.handle)+'" ':''}class="product-photo ${p.images.length?'':'product-photo-empty'}" href="${productHref(p)}" aria-label="View ${esc(p.displayTitle)}">${p.images.length?productPhoto(p,0,{width:700,height:700,loading:'lazy'}):'<img src="assets/brand-original.png" alt="" width="700" height="700" loading="lazy">'}${p.images.length?'':'<span class="missing-photo-label">Photograph not supplied</span>'}<span class="photo-action">Details & photographs ${icon('arrow')}</span></a><button class="save" data-save="${p.handle}" aria-label="${saved.has(p.handle)?'Unsave':'Save'} ${esc(p.displayTitle)}" aria-pressed="${saved.has(p.handle)}">${icon('heart')}</button><div class="product-info"><div class="object-tag"><span>${esc(p.sourceProductType||'Gallery find')}</span><span>${p.itemNumber?'No. '+esc(p.itemNumber):'Gift card'}</span></div><a class="product-title" href="${productHref(p)}">${esc(p.displayTitle)}</a><p class="card-dimensions">${esc(p.dimensionsShort)}</p><div class="card-bottom"><p class="price">${priceText(p)}${p.compareAtPrice>p.price&&p.minPrice===p.maxPrice?`<span class="previous-price"><span class="sr-only">Store-listed regular price: </span><s>${money(p.compareAtPrice)}</s></span>`:''}</p>${p.available?'':stock(p)}</div>${p.available?(p.variants.length===1?(cartLines.some(l=>l.variantId==='gid://shopify/ProductVariant/'+p.variants[0].id)?`<a class="card-add in-bag" href="cart.html" data-bag-for="${p.handle}">View your bag ${icon('arrow')}</a>`:`<button type="button" class="card-add" data-quick-add="${p.handle}" aria-label="Add ${esc(p.displayTitle)} to bag">Add to bag ${icon('bag')}</button>`):`<a class="card-add" href="${productHref(p)}">Choose options ${icon('arrow')}</a>`):''}</div></article>`;}
+// A listing link and its photo control are siblings. Only the button's
+// painted circle is a zoom target, even when the pointer is over the icon.
+function previewButton(piece) {
+ if(!piece.images.length)return '';
+ return `<button type="button" class="photo-expand" data-preview-piece="${esc(piece.handle)}" aria-label="Enlarge photo of ${esc(piece.displayTitle)}" aria-haspopup="dialog">${icon('expand')}</button>`;
+}
+function productCard(p,{result=false}={}){return `<article class="product"><div class="piece-photo"><a ${result?'id="find-'+esc(p.handle)+'" ':''}class="product-photo ${p.images.length?'':'product-photo-empty'}" href="${productHref(p)}" aria-label="View ${esc(p.displayTitle)}">${p.images.length?productPhoto(p,0,{width:700,height:700,loading:'lazy'}):'<img src="assets/brand-original.png" alt="" width="700" height="700" loading="lazy">'}${p.images.length?'':'<span class="missing-photo-label">Photograph not supplied</span>'}</a>${previewButton(p)}</div><button class="save" data-save="${p.handle}" aria-label="${saved.has(p.handle)?'Unsave':'Save'} ${esc(p.displayTitle)}" aria-pressed="${saved.has(p.handle)}">${icon('heart')}</button><div class="product-info"><div class="object-tag"><span>${esc(p.sourceProductType||'Gallery find')}</span><span>${p.itemNumber?'No. '+esc(p.itemNumber):'Gift card'}</span></div><a class="product-title" href="${productHref(p)}">${esc(p.displayTitle)}</a><p class="card-dimensions">${esc(p.dimensionsShort)}</p><div class="card-bottom"><p class="price">${priceText(p)}${p.compareAtPrice>p.price&&p.minPrice===p.maxPrice?`<span class="previous-price"><span class="sr-only">Store-listed regular price: </span><s>${money(p.compareAtPrice)}</s></span>`:''}</p>${p.available?'':stock(p)}</div>${p.available?(p.variants.length===1?(cartLines.some(l=>l.variantId==='gid://shopify/ProductVariant/'+p.variants[0].id)?`<a class="card-add in-bag" href="cart.html" data-bag-for="${p.handle}">View your bag ${icon('arrow')}</a>`:`<button type="button" class="card-add" data-quick-add="${p.handle}" aria-label="Add ${esc(p.displayTitle)} to bag">Add to bag ${icon('bag')}</button>`):`<a class="card-add" href="${productHref(p)}">Choose options ${icon('arrow')}</a>`):''}</div></article>`;}
 const productByImage=name=>{const old=edits.find(p=>p.image.includes(name));return PRODUCTS.find(p=>p.handle===old?.handle);};
 function curated(){return ['leopard-loveseat.jpg','g-plan-sideboard.jpg','art-deco-fan-mirror.jpg','copper-swivel-chair.jpg','dragonfly-lamp.jpg','hammered-zinc-table.jpg'].map(productByImage).filter((p,i,a)=>p&&p.available&&a.findIndex(x=>x?.id===p.id)===i);}
 function productPhotoNavigation(product){
  if(!product.images.length)return '';
- return `<div class="product-photo-nav"><span id="product-photo-status" role="status" aria-live="polite">Photo 1 of ${product.images.length}</span><div aria-label="Product photo controls"><button type="button" class="text-link original-photo-button" data-photo-open="sharp" aria-haspopup="dialog" aria-controls="photo-dialog">Enlarge photo</button><button type="button" class="icon-button" data-photo-step="-1" aria-label="Previous photograph" disabled>←</button><button type="button" class="icon-button" data-photo-step="1" aria-label="Next photograph" ${product.images.length===1?'disabled':''}>→</button></div></div>`;
+ return `<div class="product-photo-nav"><span id="product-photo-status" role="status" aria-live="polite">Photo 1 of ${product.images.length}</span><div aria-label="Product photo controls"><button type="button" class="icon-button" data-photo-step="-1" aria-label="Previous photograph" disabled>←</button><button type="button" class="icon-button" data-photo-step="1" aria-label="Next photograph" ${product.images.length===1?'disabled':''}>→</button></div></div>`;
 }
 
 function statedProductCondition(product){
@@ -139,7 +145,10 @@ function productPage(){
  const variant=product.variants.find(item=>String(item.id)===params.get('variant'))||product.variants.find(item=>item.available)||product.variants[0];
  const isGift=isGiftCard(product);
  const gallery=product.images.length
-  ? `<button type="button" class="main-product-image" ${product.images.length>1?'data-multiple aria-keyshortcuts="ArrowLeft ArrowRight" ':''}data-photo-open="sharp" aria-label="Enlarge photograph of ${esc(product.displayTitle)}" aria-haspopup="dialog" aria-controls="photo-dialog">${productPhoto(product,0,{id:'main-product-image',width:1000,height:1000,loading:'eager',fetchpriority:'high'})}</button>${productPhotoNavigation(product)}<div class="product-thumbnails" aria-label="Product photographs">${product.images.map((image,index)=>`<button type="button" data-photo="${index}" aria-label="View photograph ${index+1} of ${product.images.length}" aria-pressed="${index===0}">${Photos.image(image,{alt:'',width:82,height:82,loading:index<4?'eager':'lazy'})}</button>`).join('')}</div>`
+  ? `<div class="main-product-image"${product.images.length>1?' data-multiple':''}>
+    <a class="piece-info-link" href="${productHref(product)}#piece-details" aria-label="See details for ${esc(product.displayTitle)}"${product.images.length>1?' aria-keyshortcuts="ArrowLeft ArrowRight"':''}>${productPhoto(product,0,{id:'main-product-image',width:1000,height:1000,loading:'eager',fetchpriority:'high'})}</a>
+    <button type="button" class="photo-expand" data-photo-open="sharp" aria-label="Enlarge photograph of ${esc(product.displayTitle)}" aria-haspopup="dialog" aria-controls="photo-dialog">${icon('expand')}</button>
+   </div>${productPhotoNavigation(product)}<div class="product-thumbnails" aria-label="Product photographs">${product.images.map((image,index)=>`<button type="button" data-photo="${index}" aria-label="View photograph ${index+1} of ${product.images.length}" aria-pressed="${index===0}">${Photos.image(image,{alt:'',width:82,height:82,loading:index<4?'eager':'lazy'})}</button>`).join('')}</div>`
   : `<div class="main-product-image image-placeholder"><img src="assets/brand-original.png" alt="Kiss It Good Buy"><p>Photograph not supplied.</p><a href="mailto:info@kissitgoodbuy.net?subject=${encodeURIComponent('Photo request for '+(product.itemNumber?'item '+product.itemNumber:'this piece'))}">Ask to see this piece ↗</a></div><p>No photograph is available for this listing. Ask the gallery for images.</p>`;
  const variantOptions=product.variants.length>1
   ? `<div class="variant-options"><label for="product-variant">${esc(product.options.map(option=>typeof option==='string'?option:option.name).join(' / ')||'Choose an option')}<select id="product-variant" name="variant">${product.variants.map(item=>`<option value="${item.id}" ${item.id===variant.id?'selected':''}>${esc(item.title)}${item.available?'':' — Sold out'}</option>`).join('')}</select></label></div>`
@@ -153,7 +162,7 @@ function productPage(){
  const conditionFact=isGift?'':condition
   ? `<div><dt>Listed condition</dt><dd class="listed-condition"><strong>${esc(condition)}</strong><small class="measurement-note">This is the condition shown in the listing. Ask the gallery about specific wear or repairs.</small></dd></div>`
   : '<div><dt>Condition check</dt><dd>Ask the gallery about wear, repairs, marks, and close-up photographs.</dd></div>';
- return `<main id="main" class="product-page"><div class="breadcrumb"><a href="index.html">Home</a> / ${shopBreadcrumb()} / ${esc(product.sourceProductType||'Gift card')}</div><div class="product-layout"><div class="product-gallery">${phonePurchase(product,variant)}${gallery}</div><div class="product-purchase"><p class="eyebrow">${esc(product.vendor||product.sourceProductType||'From the gallery')} · ${isGift?'Digital gift card':'Item '+esc(product.itemNumber)}</p><h1>${esc(product.displayTitle)}</h1><div id="product-price" class="product-price">${variantPrice(variant)}</div><div class="product-availability"><span id="variant-stock">${stock(variant)}</span><span data-pickup-status>${isGift?'Gift card details in the listing':'Local pickup · Grapevine, Texas'}</span></div><form id="add-to-cart" data-handle="${product.handle}">${variantOptions}<div class="purchase-controls"><label for="product-quantity">Quantity<input type="number" min="1" max="250" step="1" name="quantity" id="product-quantity" value="1" required inputmode="numeric"></label><button type="submit" class="button red" id="add-button" ${variant.available?'':'disabled'}>${addLabel} ${icon('bag')}</button></div><p class="form-note">${studioActive?'This is practice inventory. Adding a piece does not reserve real stock.':'Adding this piece to your bag does not reserve it. The store confirms stock and totals at checkout.'}</p><div id="add-confirmation" class="add-confirmation" role="status" hidden></div></form>${giftPanel}<div class="detail-actions"><button class="button outline" data-save="${product.handle}" aria-pressed="${saved.has(product.handle)}" aria-label="${saved.has(product.handle)?'Unsave ':'Save '}${esc(product.displayTitle)}">${icon('heart')} <span data-save-label>${saved.has(product.handle)?'Saved to shortlist':'Save to shortlist'}</span></button><button class="text-link" data-share-piece="${product.handle}">Share this find ↗</button></div>${snapshot()}<dl class="product-facts"><div><dt>${isGift?'Reference':'Item number'}</dt><dd>${isGift?'Gift card':esc(product.itemNumber)}</dd></div>${measurementFact}${conditionFact}</dl>${productQuestionPanel(product,isGift)}<div class="product-reassurance"><details open><summary>Pickup, transport & returns</summary><p>${isGift?'See the store’s gift card terms and delivery information in the listing.':'Pieces purchased online must be picked up at 201 E. Franklin Street in Grapevine. Bring a suitable vehicle, or ask the gallery to recommend a local mover.'}</p>${isGift?'':'<p>Ask about returns before buying. The store’s policy says refunds must be arranged in person. Approved refunds are issued by check, minus a 3.3% transaction fee.</p>'}<p><a href="https://kissitgoodbuy.net/policies/shipping-policy">Pickup & transport policy ↗</a> · <a href="https://kissitgoodbuy.net/policies/refund-policy">Return policy ↗</a></p></details><a class="text-link" href="tel:+18174819754">Call 817-481-9754</a><a class="text-link" href="${product.productUrl}">View the store’s original listing ↗</a></div></div><div class="product-description"><h2>About this piece</h2>${!product._studioEditedTitle&&product.displayTitle!==product.title&&!product.description?.includes(product.title)?`<p class="listing-title">Listed as ${esc(product.title)}</p>`:''}<div class="source-description">${product.sourceHtml||'<p>Ask the gallery for more details about this piece.</p>'}</div></div></div>${relatedProducts(product)}${recentlyViewed()}<dialog id="photo-dialog" class="dialog photo-dialog" aria-labelledby="photo-dialog-label"><div class="dialog-top"><span id="photo-dialog-label">${esc(product.displayTitle)}</span><button class="icon-button" data-close aria-label="Close photograph">${icon('close')}</button></div><div class="photo-dialog-stage" role="region" aria-label="Photograph">${productPhoto(product,0,{id:'zoom-image',width:2000,height:2000,loading:'lazy',fullSize:true})}</div><div class="photo-dialog-tools" aria-label="Photograph viewing options">${photoSizeControls()}<button type="button" class="text-link" data-photo-version="original">View store photo</button></div></dialog></main>`;
+ return `<main id="main" class="product-page"><div class="breadcrumb"><a href="index.html">Home</a> / ${shopBreadcrumb()} / ${esc(product.sourceProductType||'Gift card')}</div><div class="product-layout"><div class="product-gallery">${phonePurchase(product,variant)}${gallery}</div><div class="product-purchase" id="piece-details" tabindex="-1"><p class="eyebrow">${esc(product.vendor||product.sourceProductType||'From the gallery')} · ${isGift?'Digital gift card':'Item '+esc(product.itemNumber)}</p><h1>${esc(product.displayTitle)}</h1><div id="product-price" class="product-price">${variantPrice(variant)}</div><div class="product-availability"><span id="variant-stock">${stock(variant)}</span><span data-pickup-status>${isGift?'Gift card details in the listing':'Local pickup · Grapevine, Texas'}</span></div><form id="add-to-cart" data-handle="${product.handle}">${variantOptions}<div class="purchase-controls"><label for="product-quantity">Quantity<input type="number" min="1" max="250" step="1" name="quantity" id="product-quantity" value="1" required inputmode="numeric"></label><button type="submit" class="button red" id="add-button" ${variant.available?'':'disabled'}>${addLabel} ${icon('bag')}</button></div><p class="form-note">${studioActive?'This is practice inventory. Adding a piece does not reserve real stock.':'Adding this piece to your bag does not reserve it. The store confirms stock and totals at checkout.'}</p><div id="add-confirmation" class="add-confirmation" role="status" hidden></div></form>${giftPanel}<div class="detail-actions"><button class="button outline" data-save="${product.handle}" aria-pressed="${saved.has(product.handle)}" aria-label="${saved.has(product.handle)?'Unsave ':'Save '}${esc(product.displayTitle)}">${icon('heart')} <span data-save-label>${saved.has(product.handle)?'Saved to shortlist':'Save to shortlist'}</span></button><button class="text-link" data-share-piece="${product.handle}">Share this find ↗</button></div>${snapshot()}<dl class="product-facts"><div><dt>${isGift?'Reference':'Item number'}</dt><dd>${isGift?'Gift card':esc(product.itemNumber)}</dd></div>${measurementFact}${conditionFact}</dl>${productQuestionPanel(product,isGift)}<div class="product-reassurance"><details open><summary>Pickup, transport & returns</summary><p>${isGift?'See the store’s gift card terms and delivery information in the listing.':'Pieces purchased online must be picked up at 201 E. Franklin Street in Grapevine. Bring a suitable vehicle, or ask the gallery to recommend a local mover.'}</p>${isGift?'':'<p>Ask about returns before buying. The store’s policy says refunds must be arranged in person. Approved refunds are issued by check, minus a 3.3% transaction fee.</p>'}<p><a href="https://kissitgoodbuy.net/policies/shipping-policy">Pickup & transport policy ↗</a> · <a href="https://kissitgoodbuy.net/policies/refund-policy">Return policy ↗</a></p></details><a class="text-link" href="tel:+18174819754">Call 817-481-9754</a><a class="text-link" href="${product.productUrl}">View the store’s original listing ↗</a></div></div><div class="product-description"><h2>About this piece</h2>${!product._studioEditedTitle&&product.displayTitle!==product.title&&!product.description?.includes(product.title)?`<p class="listing-title">Listed as ${esc(product.title)}</p>`:''}<div class="source-description">${product.sourceHtml||'<p>Ask the gallery for more details about this piece.</p>'}</div></div></div>${relatedProducts(product)}${recentlyViewed()}<dialog id="photo-dialog" class="dialog photo-dialog" aria-labelledby="photo-dialog-label"><div class="dialog-top"><span id="photo-dialog-label">${esc(product.displayTitle)}</span><button class="icon-button" data-close aria-label="Close photograph">${icon('close')}</button></div><div class="photo-dialog-stage" role="region" aria-label="Photograph">${productPhoto(product,0,{id:'zoom-image',width:2000,height:2000,loading:'lazy',fullSize:true})}</div><div class="photo-dialog-tools" aria-label="Photograph viewing options">${photoSizeControls()}<button type="button" class="text-link" data-photo-version="original">View store photo</button></div></dialog></main>`;
 }
 function displaySelection(images,count){
  const candidates=[...images.map(productByImage),...PRODUCTS];
@@ -209,8 +218,8 @@ function visualDepartments() {
     const preferred = product => inDepartment(product) && (department.category !== 'Art & Objects' || chapterMatches.color(product));
     const piece = chapterFinds([department.preferred], preferred, 1, used)[0] || chapterFinds([], inDepartment, 1, used)[0];
     if (piece) used.add(piece.id);
-    const photo = piece ? Photos.image(piece.images[0],{alt:'',width:240,height:180,loading:'lazy'}) : '';
-    return `<a href="collection.html?${department.filter}">${photo}<span>${esc(department.name)} ${icon('arrow')}</span></a>`;
+    const photo = piece ? `<div class="piece-photo"><a href="${productHref(piece)}" aria-label="View ${esc(piece.displayTitle)}">${productPhoto(piece,0,{width:240,height:180,loading:'lazy'})}</a>${previewButton(piece)}</div>` : '';
+    return `<div class="department-card">${photo}<a href="collection.html?${department.filter}"><span>${esc(department.name)} ${icon('arrow')}</span></a></div>`;
   }).join('');
 }
 
@@ -224,18 +233,76 @@ const galleryPhotographs = {
 };
 const galleryPhotoTones = { branches: 'midtones' };
 
-function archivePhotoLink(image, file, alt) {
-  return `<a class="archive-photo-link" href="${file}" data-archive-photo aria-haspopup="dialog" aria-label="Enlarge photograph: ${esc(alt)}">${image}<span class="photo-expand" aria-hidden="true">${icon('expand')}</span></a>`;
+// Use the store's stable product IDs. An archived photograph remains useful
+// after a one-of-a-kind listing leaves the inventory.
+const archivePieces = {
+  eames: {
+    id:'9386785472749', title:'Orange Eames chairs', file:'cat-meets-eames.webp', width:900, height:900,
+    alt:'Orange Eames chairs with molded seats and chrome wire bases',
+    description:'The gallery had a set of four Herman Miller Eames chairs. The orange shells rest on slender chrome wire bases.',
+    department:'seating', filter:'collection=seating'
+  },
+  crystal: {
+    title:'Crystal chandelier prisms', file:'crystal-chandelier-prisms.webp', width:1448, height:1086,
+    alt:'Faceted crystal chandelier prisms catching amber light',
+    description:'Long, narrow prisms hang alongside clusters of faceted crystals. The straight edges and the smaller facets catch the light in different ways.',
+    department:'lighting', filter:'category=Lighting'
+  },
+  chandelier: {
+    id:'8638401216749', title:'Murano glass chandelier',
+    description:'This two-tier Italian chandelier has 18 lights. Look closely at the fluted cups, ribbed glass leaves, and curling arms.',
+    department:'lighting', filter:'category=Lighting'
+  },
+  drummer: {
+    id:'15416756535533', title:'Jazz Musician',
+    description:'Michael Smiroldo used watercolor and ink to capture a drummer leaning over a red and gold kit.',
+    department:'art', filter:'collection=art'
+  },
+  chest: {
+    id:'15433765257453', title:'Bernhardt Lane Park chest',
+    description:'The geometric panels across the front give this wide chest its distinctive pattern.',
+    department:'furniture', filter:'category=Tables%20%26%20Storage'
+  }
+};
+
+function archivePhotoLink(image, file, alt, key) {
+  const piece = archivePieces[key];
+  const match = piece?.id && PRODUCTS.find(p=>numericProductId(p.id)===piece.id);
+  const samePage = page==='story.html' && params.get('archive')===key;
+  const href = key==='showroom' ? 'visit.html' : match ? productHref(match)
+    : 'story.html?archive='+key+(samePage?'#piece-details':'');
+  const label = key==='showroom' ? 'Plan your showroom visit' : 'View '+(match?.displayTitle||piece.title);
+  return `<span class="archive-photo-link"><a class="archive-item" href="${esc(href)}" aria-label="${esc(label)}">${image}</a><a class="photo-expand" href="${file}" data-archive-photo aria-haspopup="dialog" aria-label="Enlarge photograph: ${esc(alt)}">${icon('expand')}</a></span>`;
 }
 
 function galleryPhoto(key, eager = false) {
-  const [name, width, height, alt] = galleryPhotographs[key];
-  const file = `assets/editorial/${name}-${width}.webp`;
+  const info=archivePieces[key];
+  const [name, width, height, alt] = galleryPhotographs[key] || ['', info.width, info.height, info.alt];
+  const file = 'assets/editorial/'+(info?.file || name+'-'+width+'.webp');
   const tone = galleryPhotoTones[key];
-  const image = `<img src="${file}" width="${width}" height="${height}" alt="${alt}" loading="${eager ? 'eager' : 'lazy'}" decoding="async"${tone ? ` data-photo-tone="${tone}"` : ''}>`;
-  return archivePhotoLink(image, file, alt);
+  const image = `<img src="${file}" width="${width}" height="${height}" alt="${alt}" loading="${eager ? 'eager' : 'lazy'}" decoding="async"${key==='eames' && eager?' fetchpriority="high"':''}${tone ? ` data-photo-tone="${tone}"` : ''}>`;
+  return archivePhotoLink(image, file, alt, ['cup','branches'].includes(key)?'chandelier':key);
 }
 
+function archivePage(key) {
+  const piece=archivePieces[key];
+  const current=piece.id && PRODUCTS.find(p=>numericProductId(p.id)===piece.id);
+  const request=encodeURIComponent('Looking for something like the '+piece.title+' in the gallery archive');
+  return `<main id="main" class="archive-page">
+    <div class="breadcrumb"><a href="index.html">Home</a> / <a href="story.html">Our story</a> / Gallery archive</div>
+    <section class="archive-details">
+      ${galleryPhoto(key,true)}
+      <div id="piece-details" tabindex="-1">
+        <p class="eyebrow">Gallery archive</p>
+        <h1>${esc(piece.title)}</h1>
+        <p>${esc(piece.description)}</p>
+        ${current?`<a class="button red" href="${productHref(current)}">See the listing ${icon('arrow')}</a>`:`<p>This is an archive photo. For something similar, browse the current selection or ask the gallery.</p>`}
+        <div class="archive-actions"><a class="button red" href="collection.html?${piece.filter}">Shop ${piece.department} ${icon('arrow')}</a>
+        <a class="button outline" href="mailto:info@kissitgoodbuy.net?subject=${request}">Ask the gallery ↗</a></div>
+      </div>
+    </section>
+  </main>`;
+}
 // A reading nook is built from whole listings, never from individual variant
 // prices or from the archive. When one category empties the module steps aside.
 const nookSlots=[
@@ -276,7 +343,7 @@ function nookCard(selection,index){
  const p=selection.pieces[index],slot=nookSlots[index],price=money(p.variants[0].priceCents/100);
  const control=(delta,label)=>`<button type="button" id="nook-${index}-${label}" data-switch-piece="${index}" data-direction="${delta}" aria-label="${label} ${slot.name.toLowerCase()}">${icon('arrow')}</button>`;
  return `<article class="nook-piece" data-nook-handle="${esc(p.handle)}">
-   <a class="nook-photo" href="${productHref(p)}" aria-label="View ${esc(p.displayTitle)}">${productPhoto(p,0,{width:520,height:520,loading:'lazy'})}</a>
+   <div class="piece-photo"><a class="nook-photo" href="${productHref(p)}" aria-label="View ${esc(p.displayTitle)}">${productPhoto(p,0,{width:520,height:520,loading:'lazy'})}</a>${previewButton(p)}</div>
    <div class="nook-paging">${selection.groups[index].length>1?control(-1,'Previous'):''}<span>${slot.name}</span>${selection.groups[index].length>1?control(1,'Next'):''}</div>
    <a class="nook-name" href="${productHref(p)}"><span>${esc(nookCaption(p))}</span><strong>${price}</strong></a>
  </article>`;
@@ -311,11 +378,11 @@ function home(){
    <div class="room-welcome affection-hero-copy"><div><p class="eyebrow">Furniture consignment in Grapevine</p><h1 id="welcome-title">${esc(studioContent('heroTitle','Objects of'))}<br> <em>${esc(studioContent('heroAccent','affection.'))}</em></h1></div><div class="welcome-action"><p>${esc(studioContent('heroIntro','Come for a chair. You might fall for a chandelier.')).replace(/^Come for a chair[.] You might fall for a chandelier[.]$/,'Come for a chair.<br> You might fall for a chandelier.').replace(/\n/g,'<br> ')}</p><a class="button red" href="collection.html">Shop the inventory ${icon('arrow')}</a><a class="text-link" href="visit.html">Plan your visit</a></div></div>
    <div class="room-photograph shop-window" role="group" aria-label="From the gallery archive">
      <figure class="window-seat">
-       ${archivePhotoLink(`<img src="assets/editorial/cat-meets-eames.webp" width="900" height="900" alt="Orange Eames chairs with molded seats and chrome wire bases" fetchpriority="high" decoding="async">`, 'assets/editorial/cat-meets-eames.webp', 'Orange Eames chairs')}
+       ${galleryPhoto('eames',true)}
        <figcaption><span class="print-title"><small>Gallery archive</small><strong>Orange Eames chairs</strong></span><a href="collection.html?collection=seating" aria-label="Shop seating"><span>Shop </span>seating ${icon('arrow')}</a></figcaption>
      </figure>
      <figure class="window-light">
-       ${archivePhotoLink(`<img src="assets/editorial/crystal-chandelier-prisms.webp" width="1448" height="1086" alt="Faceted crystal chandelier prisms catching amber light" decoding="async">`, 'assets/editorial/crystal-chandelier-prisms.webp', 'Crystal chandelier prisms')}
+       ${galleryPhoto('crystal',true)}
        <figcaption><a href="collection.html?category=Lighting" aria-label="Shop lighting"><span>Shop </span>lighting ${icon('arrow')}</a></figcaption>
      </figure>
      <figure class="window-art">
@@ -370,7 +437,7 @@ function home(){
 
  <section id="feature-2" class="gallery-chapter color-chapter" aria-labelledby="color-title"><div class="chapter-shop"><p class="eyebrow">Art &amp; objects</p><h2 id="color-title">The piece that<br><em>starts a conversation.</em></h2><p>Look at the streaks of blue and green around the drummer. You can almost see him move.</p><a href="collection.html?category=Art%20%26%20Objects" class="text-link">Explore art & objects ${icon('arrow')}</a>${chapterPieces(colors,'No available art or objects are shown online right now.','collection.html?category=Art%20%26%20Objects','Browse art & objects')}</div><figure class="chapter-photograph drummer-study"><div class="drummer-print">${galleryPhoto('drummer')}<figcaption>Jazz Musician<span>Michael Smiroldo · Gallery archive</span></figcaption></div></figure></section>
 
- <section id="feature-3" class="gallery-note affection-editorial" aria-labelledby="affection-editorial-title"><div class="affection-editorial-copy"><h2 id="affection-editorial-title">From the<br><em>gallery archive.</em></h2><p>These pieces have passed through the shop. Open either photo for a closer look at the glass or woodwork.</p><a href="story.html" class="text-link">Get to know the gallery ${icon('arrow')}</a></div><div class="affection-editorial-pictures"><figure>${archivePhotoLink(`<img src="assets/editorial/crystal-chandelier-prisms.webp" width="1448" height="1086" alt="Faceted crystal chandelier prisms catching amber light" loading="lazy" decoding="async">`, 'assets/editorial/crystal-chandelier-prisms.webp', 'Clear crystal chandelier prisms')}<figcaption><strong>Crystal chandelier prisms</strong></figcaption></figure><figure>${galleryPhoto('chest')}<figcaption><strong>Bernhardt Lane Park chest</strong></figcaption></figure></div></section>
+ <section id="feature-3" class="gallery-note affection-editorial" aria-labelledby="affection-editorial-title"><div class="affection-editorial-copy"><h2 id="affection-editorial-title">From the<br><em>gallery archive.</em></h2><p>These pieces have passed through the shop. Select a photo for details, or use the corner arrows for a closer look.</p><a href="story.html" class="text-link">Get to know the gallery ${icon('arrow')}</a></div><div class="affection-editorial-pictures"><figure>${galleryPhoto('crystal',false)}<figcaption><strong>Crystal chandelier prisms</strong></figcaption></figure><figure>${galleryPhoto('chest')}<figcaption><strong>Bernhardt Lane Park chest</strong></figcaption></figure></div></section>
 
  <section class="gallery-doors" aria-label="Visit or consign"><div class="visit-door"><p class="eyebrow">Visit the showroom</p><h2>Come look <em>around.</em></h2><p class="door-address">201 East Franklin Street<br>Historic Downtown Grapevine, Texas</p>${hours()}<div class="door-actions"><a class="button" href="${urls.maps}" target="_blank" rel="noopener">Get directions ↗</a><a class="text-link" href="visit.html">Plan your visit</a></div><p class="door-note">You’ll pick up your purchase at the gallery. If it’s a large piece, plan how you’ll get it home.</p></div><div class="consign-door"><p class="eyebrow">Consign with us</p><h2>Ready to <em>make room?</em></h2><p>Tell the gallery what you’d like to sell. Include the measurements, the maker if you know it, and photos that show any wear.</p><ol><li><span>01</span>Send photographs and details.</li><li><span>02</span>Wait for the gallery’s approval.</li><li><span>03</span>Schedule a time to drop it off.</li></ol><div class="door-actions"><a class="button red" href="consign.html">Offer a piece ${icon('arrow')}</a><a class="text-link" href="${urls.portal}">Consignor account ↗</a></div></div></section>
  </main>`;
@@ -460,7 +527,10 @@ function relatedProducts(p){const items=PRODUCTS.filter(x=>x.id!==p.id&&x.availa
 function recentlyViewed(){const items=recent.map(h=>PRODUCTS.find(p=>p.handle===h)).filter(p=>p&&p.handle!==productHandle).slice(0,4);return items.length?`<section class="related-products recent-products"><div class="section-head"><div><p class="eyebrow">A second look</p><h2>Recently viewed.</h2></div></div><div class="product-grid">${items.map(productCard).join('')}</div></section>`:'';}
 function variantPrice(v){return `${money(v.price)}${v.compareAtPrice>v.price?` <span class="previous-price"><span class="sr-only">Store-listed regular price: </span><s>${money(v.compareAtPrice)}</s></span>`:''}`;}
 
-function story(){return `<main id="main" class="gallery-story info-page info-page--story"><section class="story-opener"><div><p class="eyebrow">A Grapevine original since 2002</p><h1>A place for<br><em>the unexpected.</em></h1><p>Stop by the showroom for vintage furniture, designer pieces, art, and lighting.</p><a class="button red" href="visit.html">Come look around ${icon('arrow')}</a></div>${galleryPhoto('showroom', true)}</section><div class="story-caption">Inside the Grapevine showroom. The pieces on display change.</div><section class="story-history"><div><h2>How the gallery<br>got here.</h2></div><div><p>Kiss It Good Buy opened in 2002 and moved to 201 East Franklin Street in 2017. The gallery brings furniture, art, lighting, and accessories together in historic downtown Grapevine.</p><p>When the gallery prices a piece, it considers its age and condition, what it originally sold for, and what similar pieces sell for today.</p><a class="text-link" href="${urls.reviews}" target="_blank" rel="noopener">Read customer reviews on Google ↗</a></div></section><section class="gallery-values" aria-label="The gallery’s approach"><div><span class="eyebrow">Character</span><h3>A mix worth exploring.</h3><p>A vintage cabinet can look right at home beside a modern chair. See which pieces you like together.</p></div><div><span class="eyebrow">Quality</span><h3>Look a little closer.</h3><p>Open the photos to see a piece up close. If you want to check the finish or look for wear, stop by and see it in person.</p></div><div><span class="eyebrow">Connection</span><h3>Bring your questions.</h3><p>If you’re trying to picture a piece at home, bring a photo of the room and your measurements.</p><a class="text-link" href="tel:+18174819754">Let’s talk · 817-481-9754 ↗</a></div></section><section class="archive-section"><div class="section-head"><div><p class="eyebrow">From the gallery’s photo archive</p><h2>A few past<br>favorites.</h2></div><p>Open a photo for a closer look.</p></div><div class="archive-grid"><figure>${galleryPhoto('chest')}<figcaption><span>FORM</span>A Bernhardt Lane Park chest with geometric wood panels.</figcaption></figure><figure>${galleryPhoto('drummer')}<figcaption><span>COLOR</span>A drummer at a red and gold kit, painted by Michael Smiroldo.</figcaption></figure><figure>${galleryPhoto('chandelier')}<figcaption><span>LIGHT</span>A two-tier Murano glass chandelier.</figcaption></figure></div></section><section class="story-end"><div><h2>Looking to buy<br>or consign?</h2><p>Browse the current finds or see how to consign a piece of your own.</p></div><div><a class="button red" href="collection.html">Explore the finds ${icon('arrow')}</a><a class="button outline" href="consign.html">Consign with us ${icon('arrow')}</a></div></section></main>`;}
+function story(){
+ const key=params.get('archive');
+ if(Object.hasOwn(archivePieces,key))return archivePage(key);
+ return `<main id="main" class="gallery-story info-page info-page--story"><section class="story-opener"><div><p class="eyebrow">A Grapevine original since 2002</p><h1>A place for<br><em>the unexpected.</em></h1><p>Stop by the showroom for vintage furniture, designer pieces, art, and lighting.</p><a class="button red" href="visit.html">Come look around ${icon('arrow')}</a></div>${galleryPhoto('showroom', true)}</section><div class="story-caption">Inside the Grapevine showroom. The pieces on display change.</div><section class="story-history"><div><h2>How the gallery<br>got here.</h2></div><div><p>Kiss It Good Buy opened in 2002 and moved to 201 East Franklin Street in 2017. The gallery brings furniture, art, lighting, and accessories together in historic downtown Grapevine.</p><p>When the gallery prices a piece, it considers its age and condition, what it originally sold for, and what similar pieces sell for today.</p><a class="text-link" href="${urls.reviews}" target="_blank" rel="noopener">Read customer reviews on Google ↗</a></div></section><section class="gallery-values" aria-label="The gallery’s approach"><div><span class="eyebrow">Character</span><h3>A mix worth exploring.</h3><p>A vintage cabinet can look right at home beside a modern chair. See which pieces you like together.</p></div><div><span class="eyebrow">Quality</span><h3>Look a little closer.</h3><p>Use the arrows in the corner of a photo to see it up close. If you want to check the finish or look for wear, stop by and see it in person.</p></div><div><span class="eyebrow">Connection</span><h3>Bring your questions.</h3><p>If you’re trying to picture a piece at home, bring a photo of the room and your measurements.</p><a class="text-link" href="tel:+18174819754">Let’s talk · 817-481-9754 ↗</a></div></section><section class="archive-section"><div class="section-head"><div><p class="eyebrow">From the gallery’s photo archive</p><h2>A few past<br>favorites.</h2></div><p>Select a piece for details or use the corner arrows to enlarge the photo.</p></div><div class="archive-grid"><figure>${galleryPhoto('chest')}<figcaption><span>FORM</span>A Bernhardt Lane Park chest with geometric wood panels.</figcaption></figure><figure>${galleryPhoto('drummer')}<figcaption><span>COLOR</span>A drummer at a red and gold kit, painted by Michael Smiroldo.</figcaption></figure><figure>${galleryPhoto('chandelier')}<figcaption><span>LIGHT</span>A two-tier Murano glass chandelier.</figcaption></figure></div></section><section class="story-end"><div><h2>Looking to buy<br>or consign?</h2><p>Browse the current finds or see how to consign a piece of your own.</p></div><div><a class="button red" href="collection.html">Explore the finds ${icon('arrow')}</a><a class="button outline" href="consign.html">Consign with us ${icon('arrow')}</a></div></section></main>`;}
 
 function faq(items){return `<div class="faq">${items.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</div>`;}
 function consign(){return `<main id="main" class="wrap info-page info-page--consign"><section class="page-title"><div class="breadcrumb"><a href="index.html">Home</a> / Consign with us</div><p class="eyebrow">Let a good thing go on</p><h1>Give a good piece<br><em>its next chapter.</em></h1><p>Moving, redecorating, or making room? Start by emailing a few photos and basic details. Furniture must be approved before drop-off.</p><div class="consign-start"><a class="button red" href="mailto:info@kissitgoodbuy.net?subject=Consignment%20photo%20review">Email photos for review</a><a class="text-link" href="consign.html#inquiry-form">Use the guided email form</a></div></section><div class="consignment-at-a-glance"><div><strong>50 / 50</strong><span>Consignor and store split the sale</span></div><div><strong>90 days</strong><span>Published consignment period</span></div><div><strong>Approval first</strong><span>Furniture drop-off by appointment</span></div></div><div class="consignor-access"><span>Already consigning with us?</span><a href="${urls.portal}" target="_blank" rel="noopener">OPEN YOUR CONSIGNOR ACCOUNT ↗</a></div><section class="two-col section consignment-workflow"><div><h2>Before you<br><em>bring it in.</em></h2><div class="steps"><div class="step"><span>01</span><div><h3>Gather the details.</h3><p>Photograph the whole piece, maker’s label, and any wear. Include its size, approximate age, and condition.</p></div></div><div class="step"><span>02</span><div><h3>Email the gallery for review.</h3><p>Send photos, dimensions, condition details, and any visible wear before you arrange transport.</p></div></div><div class="step"><span>03</span><div><h3>Arrange an appointment.</h3><p>Approved drop-offs are scheduled on Tuesdays, Thursdays, and Saturdays. Final acceptance follows an in-person inspection.</p></div></div></div><div class="notice">Pieces should be clean and in very good condition. The gallery does not clean or repair consignments.</div><a class="text-link" href="https://kissitgoodbuy.net/pages/consignment" target="_blank" rel="noopener">Read the published consignment information ↗</a></div><div class="form-box" id="inquiry-form"><h2>Tell us about your piece.</h2><p class="intro">Fill this out to create an email draft. You’ll attach photos and send it from your email app.</p><div class="photo-checklist"><strong>Four photos to include</strong><span>Whole piece · Maker’s label · Close-up detail · Any wear</span><small>Attach these after you open the draft in your email app.</small></div><form id="consignment-form"><div class="fields"><div class="field"><label for="your-name">Your name *</label><input id="your-name" name="name" required autocomplete="name" maxlength="120"></div><div class="field"><label for="item-category">Type of piece *</label><select id="item-category" name="category" required><option value="">Select a type</option><option>Seating</option><option>Table or storage</option><option>Art or mirror</option><option>Lighting</option><option>Decorative object</option><option>Several pieces</option></select></div><div class="field full"><label for="item-description">What would you like to consign? *</label><input id="item-description" name="description" placeholder="For example, a walnut dining table and six chairs" required maxlength="400"></div><div class="field full"><label for="item-size">Dimensions (width × depth × height)</label><input id="item-size" name="dimensions" placeholder="Include inches or centimeters" maxlength="150"></div><div class="field"><label for="item-condition">Condition *</label><select id="item-condition" name="condition" required><option value="">Select condition</option><option>Excellent — little or no visible wear</option><option>Very good — minor visible wear</option><option>Visible damage or repairs needed — unlikely to qualify</option><option>Unsure — please review my photos</option></select></div><div class="field full"><label for="item-notes">Wear, damage, odors, or other details *</label><textarea id="item-notes" name="notes" required maxlength="1000" placeholder="Please mention scratches, stains, tears, fading, missing parts, pet odors, or repairs. Write “none known” if appropriate."></textarea></div></div><details class="optional-fields"><summary>Brand, age, and original price (if known)</summary><div class="fields"><div class="field"><label for="item-brand">Brand or maker</label><input id="item-brand" name="brand" placeholder="If known" maxlength="150"></div><div class="field"><label for="item-age">Approximate age</label><input id="item-age" name="age" placeholder="If known" maxlength="100"></div><div class="field"><label for="item-price">Original purchase price</label><input id="item-price" name="originalPrice" placeholder="If known. Receipts are helpful." maxlength="100"></div></div></details><p id="condition-note" class="form-note" role="status" hidden>Pieces needing repair are unlikely to qualify. The gallery cannot clean or repair consignments. Disclose all issues and wait for a review before arranging transport.</p><p class="form-note">This form only creates the draft. It does not send anything or guarantee acceptance.</p><button class="button" type="submit" disabled>Create email draft</button></form><div id="email-ready" class="email-ready" hidden><h3>Your email draft is ready.</h3><p class="intro">Before you send it to info@kissitgoodbuy.net, attach clear photos of the full piece, maker’s label, close-up details, and any wear.</p><label class="eyebrow" for="email-body">Your email draft</label><textarea id="email-body" readonly></textarea><a id="email-launch" class="button red" href="mailto:info@kissitgoodbuy.net">Open email draft ↗</a><button id="copy-email" class="button" type="button">Copy text</button><p id="draft-guidance" class="form-note">Nothing has been sent yet. If your email app doesn’t open, copy the text and email the gallery with your photos.</p></div></div></section><section class="section consignment-terms"><div class="section-head"><div><p class="eyebrow">Clear expectations, from the start</p><h2>Know what to <em>expect.</em></h2></div><p>These details come from the store’s published consignment information. Confirm the current agreement with the gallery.</p></div>${faq([['How long is the consignment period?','The consignment period is 90 days. The gallery may extend it or donate an unsold piece and provide a donation slip. Before you sign, ask what happens if your piece doesn’t sell.'],['How are prices and proceeds handled?','You and the gallery split the proceeds 50/50. The published schedule calls for markdowns of 10–20% every 30 days, up to a total of 50% during the contract. Confirm your piece’s starting price and markdown schedule before you sign.'],['What happens after my piece sells?','Your proceeds are payable 30 days after your piece sells. Contact the gallery to confirm your balance and request a check. The gallery processes requested checks on the 20th, and you can pick yours up on or after the 21st.'],['Can I bring pieces in without an appointment?','Furniture must be approved first. The store schedules drop-offs on Tuesdays, Thursdays, and Saturdays. For more than five accessories, prepare an item list.'],['Can the gallery help with transport?','The gallery can recommend third-party movers. Confirm the cost and arrangements directly with the mover before booking.'],['Already a consignor?','Use the <a href="'+urls.portal+'" target="_blank" rel="noopener">existing consignor portal ↗</a> or call <a href="tel:+18174819754">817-481-9754</a> with questions about your items or payment.']])}</section></main>`;}
@@ -505,6 +575,7 @@ if (page !== 'studio.html' || !$('#studio-app')) {
   const focusedControl = initialForms.some(form => form.node.contains(document.activeElement))
     ? document.activeElement : null;
   $('#app').innerHTML = pageHtml();
+  if(page==='story.html' && $('.archive-page'))document.title=$('.archive-page h1').textContent+' | Kiss It Good Buy';
   for (const { selector, node } of initialForms) $(selector)?.replaceWith(node);
   focusedControl?.focus({ preventScroll: true });
 }
@@ -734,7 +805,7 @@ if(page==='index.html'){
    const card=button.closest('.nook-piece');
    const template=document.createElement('template');
    template.innerHTML=nookCard(selection,i);
-   for(const selector of ['.nook-photo','.nook-name'])$(selector,card).replaceWith($(selector,template.content));
+   for(const selector of ['.piece-photo','.nook-name'])$(selector,card).replaceWith($(selector,template.content));
    card.dataset.nookHandle=next.handle;
    $('.nook-total strong',nook).textContent=total;
    $('.nook-status',nook).textContent=next.displayTitle+', '+money(next.variants[0].priceCents/100)+'. Subtotal '+total+'.';
@@ -891,13 +962,27 @@ document.addEventListener('click',event=>{
  history.back();
 });
 
-// Keep vertical page scrolling, pinch zoom, and a normal tap to enlarge.
+// Touch browsers can round a tap just outside the disc onto its border.
+// Only the inside of the one-pixel outline should open a photo. Keyboard
+// activations have no pointer coordinates and keep native button behavior.
+document.addEventListener('click',event=>{
+ const circle=event.target.closest?.('.photo-expand');
+ if(!circle || !event.detail || event.defaultPrevented || event.button!==0)return;
+ const box=circle.getBoundingClientRect();
+ const distance=Math.hypot(event.clientX-box.left-box.width/2,event.clientY-box.top-box.height/2);
+ if(distance<=Math.min(box.width,box.height)/2-1)return;
+ event.preventDefault();
+ event.stopImmediatePropagation();
+ circle.previousElementSibling?.click();
+},true);
+
+// A swipe changes the angle. A tap on the photograph goes to the details.
 // All input methods use the same photo selection and live status controls.
 let photoDrag=null, swipeTarget=null;
 document.addEventListener('pointerdown',event=>{
  swipeTarget=null;
  const button=event.target.closest?.('.main-product-image[data-multiple]');
- photoDrag=button && event.pointerType==='touch' && event.isPrimary
+ photoDrag=button && !event.target.closest('.photo-expand') && event.pointerType==='touch' && event.isPrimary
   ? {button,x:event.clientX,y:event.clientY,id:event.pointerId} : null;
 });
 document.addEventListener('pointercancel',()=>{photoDrag=null;});
@@ -919,8 +1004,9 @@ document.addEventListener('keydown',event=>{
  if(event.target.closest('.product-thumbnails'))$('[data-photo][aria-pressed="true"]')?.focus();
 });
 document.addEventListener('click',event=>{
- const open=event.target.closest?.('[data-photo-open]');
- if(open && open===swipeTarget && event.detail>0){swipeTarget=null;return;}
+ const frame=event.target.closest?.('.main-product-image');
+ if(frame && frame===swipeTarget && event.detail>0){swipeTarget=null;event.preventDefault();return;}
+ const open=event.target.closest?.('.photo-expand[data-photo-open]');
  if(open){openProductPhoto(open.dataset.photoOpen,open);return;}
  const version=event.target.closest?.('[data-photo-version]');
  if(version){setPhotoDialogView(version.dataset.photoVersion);return;}
@@ -997,24 +1083,27 @@ window.matchMedia('(min-width: 1001px)').addEventListener('change', event => {
  if (event.matches && $('#main-nav.open')) setNavigationOpen(false);
 });
 document.addEventListener('click', event => {
- const link = event.target.closest?.('[data-archive-photo]');
+ const link = event.target.closest?.('.photo-expand[data-archive-photo], .photo-expand[data-preview-piece]');
  if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+ const sourceImage = link.previousElementSibling?.querySelector('img');
+ if (!sourceImage) return;
  const dialog = document.createElement('dialog');
  if (typeof dialog.showModal !== 'function') return;
  event.preventDefault();
  dialog.className = 'dialog photo-dialog';
  dialog.setAttribute('aria-labelledby', 'archive-photo-title');
  dialog.innerHTML = `<div class="dialog-top"><span id="archive-photo-title"></span><button class="icon-button" data-close aria-label="Close photograph">${icon('close')}</button></div><div class="photo-dialog-stage" role="region" aria-label="Photograph"></div><div class="photo-dialog-tools">${photoSizeControls()}</div>`;
- const image = document.createElement('img');
- const sourceImage = link.querySelector('img');
- image.alt = sourceImage?.alt || '';
- image.src = link.href;
- if (sourceImage?.dataset.photoTone) image.dataset.photoTone = sourceImage.dataset.photoTone;
+ const image = sourceImage.cloneNode(false);
+ image.loading = 'eager';
+ for(const name of ['width','height','style','fetchpriority'])image.removeAttribute(name);
+ image.src = sourceImage.currentSrc || sourceImage.src;
  dialog.querySelector('#archive-photo-title').textContent = image.alt;
  dialog.querySelector('.photo-dialog-stage').append(image);
  dialog.addEventListener('close', () => {
   dialog.remove();
-  const current = [...document.querySelectorAll('[data-archive-photo]')].find(candidate => candidate.href === link.href);
+  const current = link.dataset.previewPiece
+   ? $$('[data-preview-piece]').find(candidate=>candidate.dataset.previewPiece===link.dataset.previewPiece)
+   : $$('[data-archive-photo]').find(candidate=>candidate.href===link.href);
   focusElement(link.isConnected ? link : current);
  }, { once: true });
  document.body.append(dialog);

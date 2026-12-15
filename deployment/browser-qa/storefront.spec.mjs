@@ -407,7 +407,7 @@ test('a missing prepared angle falls back to its own store photograph', async ({
   await expect(main).toHaveAttribute('data-photo-fallback', 'true');
   await expect.poll(() => main.evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
   const fallback = await main.evaluate(image => image.currentSrc);
-  await page.getByRole('button', { name: 'Enlarge photo', exact: true }).click();
+  await page.getByRole('button', { name: /^Enlarge photograph of / }).click();
   const zoom = page.locator('#zoom-image');
   await expect(zoom).toHaveAttribute('data-photo-fallback', 'true');
   await zoom.evaluate(image => image.decode());
@@ -440,7 +440,14 @@ test('one photo file follows a shopper from the shelf through the viewer, shortl
   const lead = await displayedPhoto(page.locator('[data-photo="0"] img'));
   expect(await displayedPhoto(main)).toEqual(lead);
 
-  await page.locator('.main-product-image').click();
+  const infoLink = page.locator('.main-product-image .piece-info-link');
+  await infoLink.click();
+  await expect(page).toHaveURL(/#piece-details$/);
+  await expect(page.locator('#piece-details')).toBeInViewport();
+  await expect(page.locator('#photo-dialog')).not.toBeVisible();
+
+  const enlarge = page.getByRole('button', { name: `Enlarge photograph of ${productHeading}`, exact: true });
+  await enlarge.click();
   const dialog = page.locator('#photo-dialog');
   const zoom = page.locator('#zoom-image');
   await expect(dialog).toBeVisible();
@@ -464,9 +471,8 @@ test('one photo file follows a shopper from the shelf through the viewer, shortl
     '100% keeps one source pixel per device pixel').toBeLessThanOrEqual(1);
   await page.keyboard.press('Escape');
   await expect(dialog).not.toBeVisible();
-  await expect(page.locator('.main-product-image')).toBeFocused();
+  await expect(enlarge).toBeFocused();
 
-  const enlarge = page.getByRole('button', { name: 'Enlarge photo', exact: true });
   await expect(enlarge).toBeVisible();
   await enlarge.click();
   await expect(dialog).toBeVisible();
@@ -498,7 +504,8 @@ test('one photo file follows a shopper from the shelf through the viewer, shortl
   const singlePhotoProduct = inventory.products.find(entry => entry.handle && entry.images?.length === 1);
   expect(singlePhotoProduct, 'fixture needs a single-photo listing').toBeTruthy();
   await page.goto(`/products/${singlePhotoProduct.handle}/`, { waitUntil: 'load' });
-  const singleEnlarge = page.getByRole('button', { name: 'Enlarge photo', exact: true });
+  const singleTitle = (await page.locator('h1').innerText()).trim();
+  const singleEnlarge = page.getByRole('button', { name: `Enlarge photograph of ${singleTitle}`, exact: true });
   await expect(singleEnlarge).toBeVisible();
   await singleEnlarge.click();
   await page.getByRole('button', { name: 'View store photo', exact: true }).click();
@@ -578,7 +585,7 @@ test('shopper photo language stays neutral in served copy, alternatives, control
 
   await page.goto('/index.html', { waitUntil: 'load' });
   const archiveLink = page.locator('[data-archive-photo]').first();
-  const archiveAlt = await archiveLink.locator('img').getAttribute('alt');
+  const archiveAlt = await archiveLink.locator('xpath=..').locator('.archive-item img').getAttribute('alt');
   await archiveLink.click();
   const archiveDialog = page.locator('dialog.photo-dialog[open]');
   await expect(archiveDialog).toBeVisible();
@@ -588,8 +595,9 @@ test('shopper photo language stays neutral in served copy, alternatives, control
 
   await page.goto(`/products/${product.handle}/`, { waitUntil: 'load' });
   const title = (await page.locator('h1').innerText()).trim();
-  const mainOpener = page.locator('.main-product-image');
-  await expect(mainOpener).toHaveAttribute('aria-label', `Enlarge photograph of ${title}`);
+  const mainPhotoLink = page.locator('.main-product-image .piece-info-link');
+  await expect(mainPhotoLink).toHaveAttribute('href', /#piece-details$/);
+  const mainOpener = page.getByRole('button', { name: `Enlarge photograph of ${title}`, exact: true });
   await expectNeutralPhotoLanguage('product page');
   await mainOpener.click();
 
@@ -612,6 +620,41 @@ test('shopper photo language stays neutral in served copy, alternatives, control
   await expect(dialog).toHaveAttribute('data-photo-view', 'sharp');
   await expect(heading).toHaveText(title);
   await expect(dialog.getByRole('button', { name: 'View store photo', exact: true })).toBeVisible();
+});
+
+test('archive images open their item information and only their small corner circles enlarge', async ({ page }) => {
+  await page.goto('/index.html', { waitUntil: 'load' });
+  const wrapper = page.locator('.archive-photo-link').first();
+  const itemLink = wrapper.locator('.archive-item');
+  const enlarge = wrapper.locator('[data-archive-photo]');
+  const informationHref = await itemLink.getAttribute('href');
+  const photographHref = await enlarge.getAttribute('href');
+  expect(informationHref).toBeTruthy();
+  const informationUrl = new URL(informationHref, page.url());
+  expect(informationUrl.href).not.toBe(new URL(photographHref, page.url()).href);
+  expect(informationUrl.pathname).not.toMatch(/\.(?:avif|jpe?g|png|webp)$/i);
+
+  const circle = await enlarge.evaluate(element => {
+    const box = element.getBoundingClientRect();
+    return {
+      width: box.width,
+      height: box.height,
+      radius: parseFloat(getComputedStyle(element).borderTopLeftRadius)
+    };
+  });
+  expect(circle.width).toBeGreaterThanOrEqual(24);
+  expect(circle.width).toBeLessThanOrEqual(40);
+  expect(Math.abs(circle.width - circle.height)).toBeLessThanOrEqual(1);
+  expect(circle.radius).toBeGreaterThanOrEqual(circle.width / 2 - 1);
+
+  await itemLink.click();
+  await expect(page).toHaveURL(informationUrl.href);
+  await expect(page.locator('dialog.photo-dialog[open]')).toHaveCount(0);
+
+  await page.goBack({ waitUntil: 'load' });
+  const freshEnlarge = page.locator('.archive-photo-link [data-archive-photo]').first();
+  await freshEnlarge.click();
+  await expect(page.locator('dialog.photo-dialog[open]')).toBeVisible();
 });
 
 test('small merchant photos keep their native width when shoppers switch angles', async ({ page }) => {
@@ -653,7 +696,7 @@ test.describe('High-density photograph display', () => {
     const selected = thumbnail.nth(index);
     await selected.click();
     const file = await selected.evaluate(image => image.decode().then(() => image.currentSrc));
-    await page.locator('.main-product-image').click();
+    await page.locator('.main-product-image [data-photo-open="sharp"]').click();
     const zoom = page.locator('#zoom-image');
     await zoom.evaluate(image => image.decode());
     const fit = await photoViewerGeometry(zoom);
@@ -776,7 +819,7 @@ test('clicked product and archive photographs enlarge at mobile and desktop size
     await test.step(`${name} product viewer`, async () => {
       await page.setViewportSize(viewport);
       await page.goto(`/products/${product.handle}/`, { waitUntil: 'load' });
-      const openerButton = page.locator('.main-product-image');
+      const openerButton = page.locator('.main-product-image [data-photo-open="sharp"]');
       const openerImage = page.locator('#main-product-image');
       const opener = await photoViewerGeometry(openerImage);
       await openerButton.click();
@@ -793,7 +836,7 @@ test('clicked product and archive photographs enlarge at mobile and desktop size
       await page.goto('/index.html', { waitUntil: 'load' });
       const openerLink = page.locator('[data-archive-photo]').first();
       await openerLink.scrollIntoViewIfNeeded();
-      const opener = await photoViewerGeometry(openerLink.locator('img'));
+      const opener = await photoViewerGeometry(openerLink.locator('xpath=..').locator('.archive-item img'));
       await openerLink.click();
       const dialog = page.locator('dialog.photo-dialog[open]');
       await exerciseViewer({
@@ -822,7 +865,7 @@ test('all thirteen gallery archive thumbnails and enlargements use the same larg
   for (const [pathname, expectedCount] of [['/index.html', 9], ['/story.html', 4]]) {
     await page.goto(pathname, { waitUntil: 'load' });
     if (pathname === '/index.html') {
-      const portrait = page.locator('.affection-hero .window-seat [data-archive-photo] img');
+      const portrait = page.locator('.affection-hero .window-seat .archive-item img');
       await expect(portrait).toHaveAttribute('src', 'assets/editorial/cat-meets-eames.webp');
       await expect(portrait).toHaveAttribute('fetchpriority', 'high');
       await expect(page.locator('.affection-hero').getByRole('link', { name: 'Shop lighting' }))
@@ -844,7 +887,7 @@ test('all thirteen gallery archive thumbnails and enlargements use the same larg
       const expectedDimensions = largestFiles.get(fileName);
       expect(expectedDimensions, `${fileName} is the reviewed largest archive file`).toBeDefined();
       seenLargestFiles.add(fileName);
-      const sourceImage = link.locator('img');
+      const sourceImage = link.locator('xpath=..').locator('.archive-item img');
       const expectedTone = await sourceImage.getAttribute('data-photo-tone');
       const expectedFilter = await sourceImage.evaluate(element => getComputedStyle(element).filter);
       await link.scrollIntoViewIfNeeded();
@@ -908,7 +951,7 @@ test('the Murano study preserves square contained photographs when the neighbori
     await page.goto('/index.html', { waitUntil: 'load' });
     const study = page.locator('.murano-study');
     const print = study.locator('.murano-print');
-    const photographs = print.locator(':scope > [data-archive-photo] img, .murano-details [data-archive-photo] img');
+    const photographs = print.locator(':scope > .archive-photo-link .archive-item img, .murano-details .archive-item img');
     await expect(photographs).toHaveCount(3);
     await study.scrollIntoViewIfNeeded();
     await photographs.evaluateAll(images => Promise.all(images.map(image => image.decode())));

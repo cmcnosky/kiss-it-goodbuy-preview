@@ -77,16 +77,18 @@ test('a directly opened product keeps the ordinary catalog breadcrumb', async ({
     .toHaveAttribute('href', 'collection.html');
 });
 
-test('keyboard arrows select product photographs and a normal click still enlarges one', async ({ page }) => {
+test('keyboard arrows select photographs, the image opens details, and only the corner control enlarges', async ({ page }) => {
   await page.goto('/products/' + encodeURIComponent(galleryProduct.handle) + '/');
 
-  const mainPhoto = page.locator('button.main-product-image[data-multiple]');
+  const mainPhoto = page.locator('.main-product-image[data-multiple]');
+  const detailsLink = mainPhoto.locator('.piece-info-link');
+  const enlarge = mainPhoto.locator('[data-photo-open="sharp"]');
   const status = page.locator('#product-photo-status');
   const thumbnails = page.locator('.product-thumbnails [data-photo]');
   await expect(status).toHaveText('Photo 1 of ' + galleryProduct.images.length);
 
-  await mainPhoto.focus();
-  await mainPhoto.press('ArrowRight');
+  await detailsLink.focus();
+  await detailsLink.press('ArrowRight');
   await expect(status).toHaveText('Photo 2 of ' + galleryProduct.images.length);
   await expect(thumbnails.nth(1)).toHaveAttribute('aria-pressed', 'true');
 
@@ -96,7 +98,12 @@ test('keyboard arrows select product photographs and a normal click still enlarg
   await expect(thumbnails.nth(1)).toBeFocused();
   await expect(status).toHaveText('Photo 2 of ' + galleryProduct.images.length);
 
-  await mainPhoto.click();
+  await detailsLink.click();
+  await expect(page).toHaveURL(/#piece-details$/);
+  await expect(page.locator('#piece-details')).toBeInViewport();
+  await expect(page.locator('#photo-dialog')).not.toBeVisible();
+
+  await enlarge.click();
   await expect(page.locator('#photo-dialog')).toBeVisible();
   await expect(page.locator('#zoom-image')).toHaveAttribute('alt', /./);
 });
@@ -110,23 +117,28 @@ test.describe('touch gallery', () => {
 
   test('only the click belonging to a swipe is ignored, even with an immediate second contact', async ({ page }) => {
     await page.goto('/products/' + encodeURIComponent(galleryProduct.handle) + '/');
-    const main = page.locator('button.main-product-image[data-multiple]');
-    const result = await main.evaluate(button => {
-      const dispatch = (type, id, x) => button.dispatchEvent(new PointerEvent(type, {
-        pointerId: id, pointerType: 'touch', isPrimary: true, clientX: x, clientY: 280,
+    const main = page.locator('.main-product-image[data-multiple]');
+    const result = await main.evaluate(frame => {
+      const enlarge = frame.querySelector('[data-photo-open]');
+      const dispatch = (target, type, id, x, y) => target.dispatchEvent(new PointerEvent(type, {
+        pointerId: id, pointerType: 'touch', isPrimary: true, clientX: x, clientY: y,
         bubbles: true, cancelable: true, detail: type === 'click' ? 1 : 0
       }));
       const dialog = document.querySelector('#photo-dialog');
-      dispatch('pointerdown', 1, 280);
-      dispatch('pointerup', 1, 100);
-      dispatch('click', 1, 100);
+      const info = frame.querySelector('.piece-info-link');
+      const box = info.getBoundingClientRect();
+      const row = box.y + box.height / 2;
+      dispatch(info, 'pointerdown', 1, box.x + box.width * .8, row);
+      dispatch(info, 'pointerup', 1, box.x + box.width * .2, row);
+      const allowed = dispatch(info, 'click', 1, box.x + box.width * .2, row);
       const afterSwipe = dialog.open;
-      dispatch('pointerdown', 2, 190);
-      dispatch('pointerup', 2, 190);
-      dispatch('click', 2, 190);
-      return { afterSwipe, afterTap: dialog.open };
+      const circle = enlarge.getBoundingClientRect();
+      for (const type of ['pointerdown','pointerup','click']) {
+        dispatch(enlarge, type, 2, circle.x + circle.width / 2, circle.y + circle.height / 2);
+      }
+      return { allowed, afterSwipe, afterTap: dialog.open };
     });
-    expect(result).toEqual({ afterSwipe: false, afterTap: true });
+    expect(result).toEqual({ allowed: false, afterSwipe: false, afterTap: true });
     await expect(page.locator('#product-photo-status'))
       .toHaveText('Photo 2 of ' + galleryProduct.images.length);
   });
@@ -134,8 +146,9 @@ test.describe('touch gallery', () => {
   test('a horizontal swipe changes the photograph and the next tap enlarges it', async ({ page, context }) => {
     await page.goto('/products/' + encodeURIComponent(galleryProduct.handle) + '/');
 
-    const mainPhoto = page.locator('button.main-product-image[data-multiple]');
-    const displayed = mainPhoto.locator('img');
+    const mainPhoto = page.locator('.main-product-image[data-multiple]');
+    const displayed = mainPhoto.locator('#main-product-image');
+    const enlarge = mainPhoto.locator('[data-photo-open="sharp"]');
     await displayed.evaluate(img => img.decode());
     const firstSrc = await displayed.evaluate(img => img.currentSrc);
     await mainPhoto.scrollIntoViewIfNeeded();
@@ -178,10 +191,39 @@ test.describe('touch gallery', () => {
     // simulated fling can be used by Chromium to stop the gesture.
     await page.waitForTimeout(500);
     await expect(page.locator('#photo-dialog')).not.toBeVisible();
-    await mainPhoto.tap();
+    await enlarge.tap();
     await expect(page.locator('#photo-dialog')).toBeVisible();
     const enlarged = page.locator('#zoom-image');
     await enlarged.evaluate(img => img.decode());
     expect(await enlarged.evaluate(img => img.currentSrc)).toBe(secondSrc);
   });
+});
+
+test('a catalog photo opens its listing even at the transparent corners of the zoom control', async ({ page }) => {
+  await page.goto('/collection.html');
+  const frame = page.locator('#products .piece-photo:has([data-preview-piece])').first();
+  const zoom = frame.locator('[data-preview-piece]');
+  const details = frame.locator('a.product-photo');
+  const href = await details.evaluate(link => link.href);
+  await zoom.scrollIntoViewIfNeeded();
+  const targets = await zoom.evaluate(button => {
+    const { x, y, width, height } = button.getBoundingClientRect();
+    const at = (dx, dy) => document.elementFromPoint(x + dx, y + dy)?.closest('a,button');
+    return {
+      center: at(width / 2, height / 2) === button,
+      corners: [[1, 1], [width - 1, 1], [1, height - 1], [width - 1, height - 1]]
+        .every(([dx, dy]) => at(dx, dy) === button.previousElementSibling)
+    };
+  });
+  expect(targets).toEqual({ center: true, corners: true });
+  await zoom.click();
+  const dialog = page.locator('dialog.photo-dialog[open]');
+  await expect(dialog).toBeVisible();
+  expect(await dialog.locator('img').getAttribute('src')).toBe(await details.locator('img').evaluate(img => img.src));
+  await page.keyboard.press('Escape');
+  await expect(zoom).toBeFocused();
+  const box = await zoom.boundingBox();
+  await page.mouse.click(box.x + 1, box.y + 1);
+  await expect(page).toHaveURL(href);
+  await expect(page.locator('#photo-dialog')).not.toBeVisible();
 });
