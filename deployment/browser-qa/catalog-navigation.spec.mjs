@@ -108,6 +108,29 @@ test.describe('touch gallery', () => {
     viewport: { width: 390, height: 844 }
   });
 
+  test('only the click belonging to a swipe is ignored, even with an immediate second contact', async ({ page }) => {
+    await page.goto('/products/' + encodeURIComponent(galleryProduct.handle) + '/');
+    const main = page.locator('button.main-product-image[data-multiple]');
+    const result = await main.evaluate(button => {
+      const dispatch = (type, id, x) => button.dispatchEvent(new PointerEvent(type, {
+        pointerId: id, pointerType: 'touch', isPrimary: true, clientX: x, clientY: 280,
+        bubbles: true, cancelable: true, detail: type === 'click' ? 1 : 0
+      }));
+      const dialog = document.querySelector('#photo-dialog');
+      dispatch('pointerdown', 1, 280);
+      dispatch('pointerup', 1, 100);
+      dispatch('click', 1, 100);
+      const afterSwipe = dialog.open;
+      dispatch('pointerdown', 2, 190);
+      dispatch('pointerup', 2, 190);
+      dispatch('click', 2, 190);
+      return { afterSwipe, afterTap: dialog.open };
+    });
+    expect(result).toEqual({ afterSwipe: false, afterTap: true });
+    await expect(page.locator('#product-photo-status'))
+      .toHaveText('Photo 2 of ' + galleryProduct.images.length);
+  });
+
   test('a horizontal swipe changes the photograph and the next tap enlarges it', async ({ page, context }) => {
     await page.goto('/products/' + encodeURIComponent(galleryProduct.handle) + '/');
 
@@ -151,6 +174,10 @@ test.describe('touch gallery', () => {
     await expect.poll(() => displayed.evaluate(img => img.currentSrc)).not.toBe(firstSrc);
     await displayed.evaluate(img => img.decode());
     const secondSrc = await displayed.evaluate(img => img.currentSrc);
+    // Space the two physical gestures apart. A tap within ~100 ms of a
+    // simulated fling can be used by Chromium to stop the gesture.
+    await page.waitForTimeout(500);
+    await expect(page.locator('#photo-dialog')).not.toBeVisible();
     await mainPhoto.tap();
     await expect(page.locator('#photo-dialog')).toBeVisible();
     const enlarged = page.locator('#zoom-image');
