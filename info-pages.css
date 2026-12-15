@@ -273,14 +273,22 @@
   padding-block: clamp(30px, 3vw, 42px);
 }
 
+.info-page--visit .visit-breadcrumb {
+  padding-top: 22px;
+}
+
+.info-page--visit .visit-breadcrumb .breadcrumb {
+  margin-bottom: 0;
+}
+
 .info-page--visit .visit-primary {
-  padding-bottom: clamp(26px, 3vw, 42px);
+  padding-bottom: 0;
 }
 
 .info-page--visit .visit-grid {
   gap: clamp(28px, 4vw, 52px);
   padding-top: 20px;
-  padding-bottom: 30px;
+  padding-bottom: clamp(28px, 3vw, 42px);
 }
 
 .info-page--visit .visit-grid h1 {
@@ -304,9 +312,29 @@
   font-size: clamp(50px, 5vw, 72px);
 }
 
+/* Keep the direction arrow on the interactive map link, clear of the street name. */
+.info-page--visit .location-placard .placard-arrow {
+  display: none;
+}
+
 .info-page--visit .location-placard a {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
   min-height: 44px;
-  padding-top: 11px;
+  margin-top: 4px;
+  padding: 10px 18px;
+  color: var(--cream);
+  background: var(--frame);
+  border: 1px solid var(--frame);
+  border-radius: 4px;
+  text-decoration: none;
+  letter-spacing: .04em;
+}
+
+.info-page--visit .location-placard a:is(:hover, :focus-visible) {
+  background: var(--ink);
+  border-color: var(--ink);
 }
 
 .info-page--visit .visit-pickup-note {
@@ -508,10 +536,6 @@
 
   .info-page--visit .visit-breadcrumb {
     padding-top: 17px;
-  }
-
-  .info-page--visit .visit-primary {
-    padding-bottom: 24px;
   }
 
   .info-page--visit .visit-grid {
