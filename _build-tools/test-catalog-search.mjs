@@ -91,6 +91,7 @@ const fixtures = [
   product('Veranda Cream 9-Drw Dresser', 'Dresser', { item: 'BED-505' }),
   product('Vtg Korean Yakjang Apothecary Chest W/Gls Top', 'Cabinet', { item: 'VTG-606' }),
   product('S/2 Visual Comfort Scallop Sconces W/Silk Shades', 'Wall Sconce', { item: 'LGT-707' }),
+  product('SET/4 Test Dining Chairs', 'Chair Set', { item: 'CHR-757' }),
   product('Sage 2pc Gemma Sectional', 'Sectional', { item: 'SEC-808' }),
   product('MCM G Plan Teak Sideboard', 'Sideboard', { item: 'MCM-909' }),
   product('Hooker Seneca White Wash Credenza', 'Credenza', { item: 'DIN-010' }),
@@ -111,6 +112,7 @@ assert.deepEqual(titles('q=couch'), ['Black Leather Haven Reclining Sofa 85x34x3
 assert.deepEqual(titles('q=night+stand'), ['Ballard Designs Emile 3-Drw Nightstand']);
 assert.deepEqual(titles('q=vintage+with+glass+top'), ['Vtg Korean Yakjang Apothecary Chest W/Gls Top']);
 assert.deepEqual(titles('q=set+of+2+sconces'), ['S/2 Visual Comfort Scallop Sconces W/Silk Shades']);
+assert.deepEqual(titles('q=set+of+4+chairs'), ['SET/4 Test Dining Chairs']);
 assert.deepEqual(titles('q=2+piece+sectional'), ['Sage 2pc Gemma Sectional']);
 assert.deepEqual(titles('q=M.C.M.+sideboard'), ['MCM G Plan Teak Sideboard']);
 assert.deepEqual(titles('q=coffee+table'), ['Noguchi Style Glass Cocktail Table']);
@@ -138,7 +140,7 @@ run(`remoteSearch={query:'chair',productIds:[
   'gid://shopify/Product/'+PRODUCTS.find(product=>product.title==='Oak Chair Two').id,
   'gid://shopify/Product/'+PRODUCTS.find(product=>product.title==='Oak Chair One').id
 ]};remoteOrder=remoteSearch;`);
-assert.deepEqual(titles('q=chair'), ['Oak Chair Two', 'Oak Chair One'], 'Shopify relevance order remains authoritative for its own hits');
+assert.deepEqual(titles('q=chair'), ['Oak Chair Two', 'Oak Chair One', 'SET/4 Test Dining Chairs'], 'Shopify relevance order remains authoritative for its own hits, followed by other valid local matches');
 run('remoteSearch=null;remoteOrder=null;');
 
 const emptyWithBudget = run("catalogResults(filterState(new URLSearchParams('q=velvet+zeppelin&budget=200')))");
