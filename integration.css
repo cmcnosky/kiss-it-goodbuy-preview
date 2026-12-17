@@ -2697,3 +2697,49 @@ main article.product .product-info .card-dimensions { color: var(--muted); }
   .store-navigation:not(.home-store-navigation) a:nth-child(n+4) { border-top: 1px solid var(--rule); }
   .store-navigation:not(.home-store-navigation) a:focus-visible { outline-offset: -3px; }
 }
+
+/* Shared with the animated link card. All colors and both scales follow
+   one signal so the curved lettering, lipstick and frame stay in phase. */
+@property --kiss-beat {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@keyframes kiss-pulse {
+  0%, 55%, 100% { --kiss-beat: 0; }
+  14% { --kiss-beat: 1; }
+  24% { --kiss-beat: .19; }
+  34% { --kiss-beat: .72; }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .kiss-sign {
+    animation: kiss-pulse 4.8s ease-in-out infinite;
+    transform: scale(calc(1 + var(--frame-pulse, .024) * var(--kiss-beat)));
+    --warmth: calc(100% * var(--kiss-beat));
+    --sign-paper: color-mix(in srgb, var(--cream), #ffe1bf var(--warmth));
+    --sign-edge: color-mix(in srgb, var(--frame), #b93e2c var(--warmth));
+    --sign-trim: color-mix(in srgb, var(--frame), #a55c14 var(--warmth));
+    --sign-zoom: scale(calc(1 + var(--print-pulse, .016) * var(--kiss-beat)));
+    /* Tint the original without replacing its vector letters or lipstick texture. */
+    --sign-ink: brightness(calc(1 + .43 * var(--kiss-beat)))
+                sepia(calc(.91 * var(--kiss-beat) * (2 - var(--kiss-beat))))
+                saturate(calc(1 + 7.75 * var(--kiss-beat) * var(--kiss-beat)))
+                hue-rotate(calc(-20deg * var(--kiss-beat)));
+  }
+}
+/* End shared sign motion. */
+.logo-motion { display: none; }
+@media screen and (prefers-reduced-motion: no-preference) {
+  .site-footer .logo-motion {
+    display: inline-flex; align-items: center; min-height: 36px; padding: 0; border: 0;
+    background: none; color: var(--ink); font: inherit; font-size: .84rem;
+    text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+  }
+  .studio-site-header > .kiss-sign { animation-iteration-count: 1; }
+  :is(.site-header, .site-footer, .studio-site-header) a.kiss-sign {
+    background-color: var(--sign-paper);
+    border-color: var(--sign-edge);
+  }
+  :is(.site-header, .site-footer, .studio-site-header) a.kiss-sign::after { border-color: var(--sign-trim); }
+  .kiss-sign > img { transform: var(--sign-zoom); filter: var(--sign-ink); }
+}

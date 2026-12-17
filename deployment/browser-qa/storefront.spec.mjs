@@ -1894,3 +1894,40 @@ test('shop shortcuts stay in view and each row lines up titles, prices, and acti
     expect(issues, 'Catalog at ' + width + 'px').toEqual([]);
   }
 });
+
+test('the sign pulses in place, remembers a pause and respects reduced motion', async ({page}) => {
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.setViewportSize({width:320,height:812});
+  await page.goto('/index.html');
+  const sign = page.locator('.site-header .wordmark');
+  const control = page.locator('.logo-motion');
+  await expect(control).toBeVisible();
+  const sample = time => sign.evaluate((el, time) => {
+    const pulse = el.getAnimations().find(a => a.animationName === 'kiss-pulse');
+    pulse.pause();
+    pulse.currentTime = time;
+    const img = el.querySelector('img');
+    return {
+      width: img.getBoundingClientRect().width, ink: getComputedStyle(img).filter,
+      paper: getComputedStyle(el).backgroundColor, height: el.closest('header').offsetHeight,
+      room: document.querySelector('.header-actions').getBoundingClientRect().left - el.getBoundingClientRect().right
+    };
+  }, time);
+  const rest = await sample(0);
+  const peak = await sample(672);
+  expect(peak.width).toBeGreaterThan(rest.width * 1.03);
+  expect(peak.ink).not.toBe(rest.ink);
+  expect(peak.paper).not.toBe(rest.paper);
+  expect(peak.height).toBe(rest.height);
+  expect(peak.room).toBeGreaterThan(0);
+  await control.click();
+  await page.reload();
+  await expect(control).toHaveText('Play logo animation');
+  await expect(sign).toHaveCSS('animation-name','none');
+  await control.click();
+  await expect(page.locator('.footer-home')).toHaveCSS('animation-name','kiss-pulse');
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await expect(control).toBeHidden();
+  await expect(sign).toHaveCSS('animation-name','none');
+  await expect(page.locator('.footer-home')).toHaveCSS('animation-name','none');
+});

@@ -579,6 +579,32 @@ if (page !== 'studio.html' || !$('#studio-app')) {
   for (const { selector, node } of initialForms) $(selector)?.replaceWith(node);
   focusedControl?.focus({ preventScroll: true });
 }
+// Start only after hydration, so a saved preference never flashes a beat.
+function setupLogoMotion() {
+  if (!window.CSS?.registerProperty || !CSS.supports('color', 'color-mix(in srgb, red, blue)')) return;
+  const signs = document.querySelectorAll('.site-header .wordmark, .site-footer .footer-home, .studio-site-header > a');
+  const key = 'kigb-logo-motion';
+  const policies = $('.site-footer .footer-policies');
+  const control = policies && document.createElement('button');
+  function setMotion(on) {
+    signs.forEach(sign => sign.classList.toggle('kiss-sign', on));
+    if (control) control.textContent = on ? 'Pause logo animation' : 'Play logo animation';
+  }
+  let enabled = true;
+  try { enabled = localStorage.getItem(key) !== 'off'; } catch {}
+  setMotion(enabled);
+  if (control) {
+    control.className = 'logo-motion';
+    control.type = 'button';
+    control.addEventListener('click', () => {
+      enabled = !enabled;
+      setMotion(enabled);
+      try { localStorage.setItem(key, enabled ? 'on' : 'off'); } catch {}
+    });
+    policies.append(control);
+  }
+}
+setupLogoMotion();
 // A tab opened before a practice-mode change must not submit with stale permissions.
 document.addEventListener('submit',event=>{if(page!=='studio.html'&&(window.KIGBStudioState?.read?.().active===true)!==studioActive){event.preventDefault();event.stopImmediatePropagation();location.reload();}},true);
 // INTERACTION STATE START — keep controls stable when live data rerenders a region.

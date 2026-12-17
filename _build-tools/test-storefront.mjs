@@ -1,3 +1,4 @@
+import { crc32 } from "node:zlib";
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -260,3 +261,34 @@ assert.equal(new Set(newestHandles).size,newestHandles.length,'arrivals must not
 context.testProducts=initialProducts;
 run('PRODUCTS=testProducts;cartLines=[];remoteOrder=null;remoteSearch=null');
 console.log('Merchandising regressions passed: preferred priority, sold/missing fallback, one-light homepage truthfulness, strict distinct chapters, useful empty states, no-photo cards/bag, newest listing order.');
+
+// A PNG signature alone would also pass for a flattened social preview.
+{
+  const home = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');
+  const asset = home.match(/property="og:image" content="[^"]+\/(kiss-it-good-buy-gallery-[a-f0-9]+\.png)"/)?.[1];
+  assert.ok(asset, 'Missing versioned social image');
+  const png = fs.readFileSync(path.join(dist, 'assets', asset));
+  let frames = 0, duration = 0, count = 0, seq = 0, images = 0;
+  for (let i=8; i<png.length;) {
+    const end = i + 8 + png.readUInt32BE(i);
+    const kind = png.toString('ascii',i+4,i+8);
+    assert.equal(crc32(png.subarray(i+4,end)), png.readUInt32BE(end), kind+' checksum');
+    const data = png.subarray(i+8,end);
+    if (kind === 'acTL') {
+      count = data.readUInt32BE();
+      assert.equal(data.readUInt32BE(4),0,'The preview should loop');
+    }
+    if (kind === 'IDAT') assert.equal(frames,1,'The first frame must be a complete static fallback');
+    if (kind === 'fcTL' || kind === 'fdAT') assert.equal(data.readUInt32BE(), seq++);
+    if (kind === 'fcTL') {
+      frames++;
+      duration += data.readUInt16BE(20)*1000/data.readUInt16BE(22);
+      assert.ok(data.readUInt32BE(4)+data.readUInt32BE(12) <= 1200);
+      assert.ok(data.readUInt32BE(8)+data.readUInt32BE(16) <= 630);
+    }
+    if (kind === 'IDAT' || kind === 'fdAT') images++;
+    i = end+4;
+  }
+  assert.ok(frames > 1 && images >= frames && frames === count);
+  assert.equal(duration,4800,'The card must match the storefront rhythm');
+}
