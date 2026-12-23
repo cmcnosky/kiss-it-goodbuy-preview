@@ -4,6 +4,14 @@ Public review site: [https://cmcnosky.github.io/kiss-it-goodbuy-preview/](https:
 
 This repository contains an independently hosted storefront proposal for Kiss It Good Buy. It uses the merchant's existing public Shopify catalog and hands checkout, payment, customer accounts, gift-card delivery, pickup, policies, and order processing back to Shopify. It has not replaced the official domain or Shopify theme, and publication on the official domain requires the business owner's approval and store access.
 
+## Optional gallery design comparison
+
+The current storefront stays at the public review address above. Add `?style=elegant` to compare a quieter editorial treatment: https://cmcnosky.github.io/kiss-it-goodbuy-preview/?style=elegant
+
+The alternative uses the same catalog, photographs, markup, and shopping features. The URL carries it through internal browsing and search; **View current style** returns to the same page without the alternate. No design preference is saved. Owner Studio and its active practice designs stay separate. The official store is unchanged.
+
+The implementation is isolated in `elegant-preview.css` and `elegant-preview.js`, with URL helpers and content-versioned asset loading in the renderer. Browser checks in `deployment/browser-qa/elegant-preview.spec.mjs` cover navigation, search/filter state, product pages, shopping actions, and the default-off behavior.
+
 ## Recorded catalog scope
 
 The release catalog was fetched from the merchant's public Shopify endpoints on November 6, 2026 at 12:05 p.m. Central (`2026-11-06T18:05:54.291Z`):
